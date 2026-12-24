@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Argument Mapping Drills</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗺️</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            paper: '#FAF9F6',
+            ink: '#1C1917',
+            muted: '#57534E',
+            accent: '#1E3A8A',
+            accentSoft: '#EFF6FF',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1C1917;
+      -webkit-font-smoothing: antialiased;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes pop {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: pop 0.3s ease-out forwards;
+    }
+    @keyframes nodeBreak {
+      0% { transform: scale(1); background-color: #DC2626; color: #FFFFFF; border-color: #DC2626; }
+      30% { transform: scale(0.9) rotate(-4deg); background-color: #EF4444; color: #FFFFFF; border-color: #EF4444; }
+      60% { transform: scale(0.94) rotate(2deg); background-color: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-node-break {
+      animation: nodeBreak 0.65s ease-out forwards;
+    }
+    @keyframes nodeWave {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.18); background-color: #059669; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35); }
+    }
+    .animate-node-wave {
+      animation: nodeWave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cardFlashRed {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); border-color: #EF4444; }
+      40% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); border-color: #EF4444; }
+      100% { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+    }
+    .animate-card-break {
+      animation: shake 0.46s cubic-bezier(.36,.07,.19,.97) both, cardFlashRed 0.8s ease-out;
+    }
+    @keyframes victoryRise {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-victory-rise {
+      animation: victoryRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translate3d(var(--drift-x, 40px), 105vh, 0) rotate(var(--spin, 540deg)); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      pointer-events: none;
+      z-index: 60;
+      border-radius: 2px;
+      animation: confettiFall var(--dur, 2.2s) cubic-bezier(0.16, 0.65, 0.35, 1) forwards;
+    }
+    .dot-grid {
+      background-image: radial-gradient(#d6d3d1 1.15px, transparent 1.15px);
+      background-size: 20px 20px;
+    }
+    /* Strictly uniform upright Newsreader serif for all statements */
+    #statementsList li {
+      font-style: normal !important;
+      font-weight: 400 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Confetti Celebration Layer -->
+  <div id="confettiLayer" class="pointer-events-none fixed inset-0 overflow-hidden z-50" aria-hidden="true"></div>
+
+  <!-- Streak Break Toast Banner -->
+  <div id="streakBreakBanner" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-4 transition-all duration-300">
+    <div class="flex items-center gap-2.5 bg-red-600 text-white px-5 py-2.5 rounded-full shadow-lg border border-red-400/50 text-sm font-semibold tracking-wide">
+      <span class="text-base">✕</span>
+      <span id="streakBreakBannerText">Streak Broken — Back to 0 / 10</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="border-b border-stone-200/90 bg-white/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <h1 class="font-serif font-semibold text-stone-900 tracking-tight text-xl sm:text-2xl">Argument Mapping Drills</h1>
+        <span id="headerCountBadge" class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200/80">
+          50 Unique Arguments
+        </span>
+      </div>
+      <div class="text-xs text-stone-500 font-medium hidden sm:block">
+        Serial • Linked • Convergent • Divergent
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+
+    <!-- 10-Step Streak Status Bar -->
+    <section class="bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+        <div class="flex items-center gap-3">
+          <span class="text-xs uppercase tracking-wider font-semibold text-stone-500">Current Streak</span>
+          <div id="streakBadge" class="inline-flex items-baseline gap-1 font-bold text-xl sm:text-2xl text-stone-900">
+            <span id="streakCount">0</span>
+            <span class="text-sm font-normal text-stone-400">/ 10</span>
+          </div>
+          <span id="streakStatusPill" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">
+            Ready • Need 10 in a row
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 text-xs flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <label for="difficultySelect" class="text-stone-500 font-medium hidden sm:inline">Level:</label>
+            <select id="difficultySelect" class="bg-stone-50 border border-stone-200 text-stone-700 font-medium rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer max-w-[260px] sm:max-w-none">
+              <option value="progressive">Progressive (Level 1 → 5)</option>
+              <option value="all">All Levels (Shuffled)</option>
+              <option value="Level 1">Level 1 — Foundations (1 move)</option>
+              <option value="Level 2">Level 2 — Dual Moves (2 moves)</option>
+              <option value="Level 3">Level 3 — Multi-Premise (3 premises, 2 moves)</option>
+              <option value="Level 4">Level 4 — Complex (3–4 premises, 2–3 moves)</option>
+              <option value="Level 5">Level 5 — Mastery (3–5 premises, 2–3 moves)</option>
+            </select>
+          </div>
+          <div class="h-4 w-px bg-stone-200 hidden sm:block"></div>
+          <div class="text-stone-600 font-medium" title="Highest consecutive streak achieved">
+            Best: <span id="bestStreakDisplay" class="font-bold text-stone-900">0</span>/10
+          </div>
+        </div>
+      </div>
+
+      <div id="streakNodes" class="grid grid-cols-10 gap-1.5 sm:gap-2" aria-label="10-step streak progress"></div>
+    </section>
+
+    <!-- Active Drill Card -->
+    <section id="drillCard" class="bg-white rounded-2xl border border-stone-200/90 shadow-xs overflow-hidden transition-all">
+      <div class="px-5 sm:px-7 py-3.5 bg-stone-50/80 border-b border-stone-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="questionIdBadge" class="font-mono text-stone-500 font-medium">#L1-01</span>
+          <span class="text-stone-300">•</span>
+          <span id="questionTopicBadge" class="font-medium text-stone-600">Topic</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="questionStructureBadge" class="px-2.5 py-0.5 rounded-full font-medium bg-stone-100 text-stone-600 border border-stone-200 hidden sm:inline">
+            1 move
+          </span>
+          <span id="questionDifficultyBadge" class="px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Level 1
+          </span>
+          <span class="text-stone-400 hidden sm:inline">Pool: <span id="poolRemainingCount">50</span> unseen</span>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-8">
+        <!-- Numbered List of Bare Statements (No Indicators, Uniform Upright Serif) -->
+        <div class="bg-stone-50/70 border-l-4 border-stone-800 pl-4 sm:pl-6 py-4 pr-4 rounded-r-xl mb-6">
+          <ol id="statementsList" class="space-y-2.5 font-serif text-base sm:text-[19px] leading-relaxed text-stone-900 list-none m-0 p-0">
+            <li>Loading statements...</li>
+          </ol>
+        </div>
+
+        <p class="text-sm sm:text-base font-semibold text-stone-800 mb-4">
+          Map every inferential relationship among the statements below (linked, convergent, serial, or divergent).
+        </p>
+
+        <!-- Minimal Interactive Argument Diagram Builder (No redundant palette div) -->
+        <div id="diagramBuilderContainer" class="flex flex-col gap-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-50 border border-stone-200 rounded-xl p-2.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" id="diagModeMove" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-stone-900 text-white cursor-pointer transition">
+                Move / Link
+              </button>
+              <button type="button" id="diagModeArrow" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer transition">
+                Draw Arrow
+              </button>
+            </div>
+            <button type="button" id="diagClearBtn" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-red-600 hover:bg-red-50 cursor-pointer transition">
+              Clear
+            </button>
+          </div>
+
+          <p class="text-xs text-stone-500 leading-relaxed">
+            <strong class="text-stone-700">Move / Link:</strong> Drag circled numbers on the grid. Drop two nodes side-by-side horizontally to link them with <code class="bg-stone-100 px-1 rounded">+</code> and an underline bar (click a bar to unlink). &nbsp;•&nbsp;
+            <strong class="text-stone-700">Draw Arrow:</strong> Click a source node (or linked bar), then click a target node. Click an arrow to delete it.
+          </p>
+
+          <div id="diagramCanvas" class="relative w-full h-80 sm:h-96 rounded-2xl border-2 border-dashed border-stone-300 bg-white dot-grid overflow-hidden select-none touch-none">
+            <svg id="diagramSvgLayer" class="absolute inset-0 w-full h-full pointer-events-auto">
+              <defs>
+                <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1c1917" />
+                </marker>
+              </defs>
+            </svg>
+            <div id="diagramNodesLayer" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="text-xs font-mono text-stone-600 bg-stone-100 px-3 py-2 rounded-lg border border-stone-200/80">
+              Your diagram: <span id="diagramReadout" class="font-semibold text-stone-900">empty</span>
+            </div>
+            <button id="checkDiagramBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-xs transition cursor-pointer">
+              Check Diagram
+            </button>
+          </div>
+        </div>
+
+        <!-- Immediate Feedback Drawer -->
+        <div id="feedbackBox" class="hidden mt-6 rounded-xl p-4 sm:p-5 border transition-all">
+          <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+            <div class="flex items-start gap-3 flex-1">
+              <div id="feedbackIcon" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 font-bold text-sm mt-0.5"></div>
+              <div class="flex-1">
+                <h3 id="feedbackTitle" class="font-bold text-base mb-1"></h3>
+                <p id="feedbackExplanation" class="text-sm leading-relaxed text-stone-700 mb-2"></p>
+                <div class="text-xs font-mono text-stone-600">
+                  Target edges: <span id="canonicalEdgesText" class="font-semibold text-stone-900"></span>
+                </div>
+              </div>
+            </div>
+            <!-- Canonical Visual SVG Diagram -->
+            <div class="bg-white border border-stone-200 rounded-xl p-3 shrink-0 self-start shadow-xs">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5 text-center">Correct Map</div>
+              <div id="canonicalDiagramSvg" class="flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-black/10 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-stone-500">Shortcut: Press <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded text-[11px] font-mono">Enter</kbd> or <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded text-[11px] font-mono">Space</kbd></span>
+            <button id="nextQuestionBtn" type="button" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-xs transition cursor-pointer">
+              Continue Drill →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Victory Screen -->
+    <section id="victoryCard" class="hidden bg-white rounded-2xl border-2 border-emerald-500/40 shadow-md p-6 sm:p-10 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4 text-3xl shadow-xs">
+        🏆
+      </div>
+      <span class="inline-block text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 mb-2">
+        10-In-A-Row Mastery Achieved
+      </span>
+      <h2 class="font-serif text-2xl sm:text-4xl font-semibold text-stone-900 mb-2">Flawless Run!</h2>
+      <p class="text-stone-600 max-w-lg mx-auto text-sm sm:text-base mb-7">
+        You mapped 10 consecutive arguments accurately without a single miss.
+      </p>
+
+      <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-md mx-auto mb-8">
+        <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+          <div class="text-xs text-stone-500 font-medium">Run Streak</div>
+          <div class="text-xl sm:text-2xl font-bold text-emerald-700 mt-0.5">10 / 10</div>
+        </div>
+        <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+          <div class="text-xs text-stone-500 font-medium">Session Accuracy</div>
+          <div id="victoryAccuracy" class="text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">100%</div>
+        </div>
+        <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+          <div class="text-xs text-stone-500 font-medium">Run Time</div>
+          <div id="victoryTime" class="text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">01:42</div>
+        </div>
+      </div>
+
+      <button id="playAgainBtn" type="button" class="px-6 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm shadow-xs transition cursor-pointer">
+        Start Another 10-Streak Run
+      </button>
+    </section>
+
+    <!-- Footer -->
+    <footer class="flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500 px-1 pb-4">
+      <div class="flex items-center gap-4">
+        <span>Session Answered: <strong id="sessionTotalDisplay" class="text-stone-700">0</strong></span>
+        <span>Accuracy: <strong id="sessionAccuracyDisplay" class="text-stone-700">—</strong></span>
+        <span>Seen: <strong id="totalSeenDisplay" class="text-stone-700">0</strong> / <span id="totalBankDisplay">50</span></span>
+      </div>
+      <button id="resetProgressBtn" type="button" class="text-stone-400 hover:text-red-600 underline underline-offset-2 transition cursor-pointer">
+        Reset History
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 50 HAND-WRITTEN, UNIQUE ARGUMENTS (10 PER LEVEL, LEVELS 1 TO 5)
+    // No premise/conclusion indicator words inside the numbered statements.
+    // =========================================================================
+    const ARGUMENT_QUESTIONS = [
+      // -----------------------------------------------------------------------
+      // LEVEL 1 — FOUNDATIONS (10)
+      // Single inferential move: 1 serial chain, 1 convergent pair,
+      // 1 divergent inference, or 1 linked inference. (2–3 statements)
+      // -----------------------------------------------------------------------
+      {
+        id: "L1-01",
+        difficulty: "Level 1",
+        topic: "Public Libraries",
+        label: "Single linked move",
+        statements: [
+          "All municipal libraries that remain open until 9 pm serve shift workers effectively.",
+          "The central branch stays open until 9 pm on weeknights.",
+          "The central branch serves shift workers effectively."
+        ],
+        edges: [{ from: [1, 2], to: 3 }],
+        explanation: "[1] and [2] are linked: neither establishes [3] on its own, but together they entail [3]."
+      },
+      {
+        id: "L1-02",
+        difficulty: "Level 1",
+        topic: "Urban Trees",
+        label: "Single convergent move",
+        statements: [
+          "Mature street trees cool shaded pavements by several degrees during heatwaves.",
+          "City councils should plant more native trees along residential avenues.",
+          "Leafy avenues absorb stormwater runoff and reduce local street flooding."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [3], to: 2 }],
+        explanation: "Convergent: [1] and [3] are two independent reasons supporting conclusion [2]."
+      },
+      {
+        id: "L1-03",
+        difficulty: "Level 1",
+        topic: "Remote Work",
+        label: "Single divergent move",
+        statements: [
+          "Eliminating daily car commutes cuts household fuel spending.",
+          "Many office workers now work from home at least three days a week.",
+          "Downtown cafés see sharply lower weekday lunchtime foot traffic."
+        ],
+        edges: [{ from: [2], to: 1 }, { from: [2], to: 3 }],
+        explanation: "Divergent: the single premise [2] separately supports two distinct conclusions, [1] and [3]."
+      },
+      {
+        id: "L1-04",
+        difficulty: "Level 1",
+        topic: "Cycling Infrastructure",
+        label: "Single serial chain",
+        statements: [
+          "Physically separated bike lanes prevent cars from drifting into cyclists' paths.",
+          "More parents feel comfortable letting their children cycle to school."
+        ],
+        edges: [{ from: [1], to: 2 }],
+        explanation: "Direct single inference: [1] provides the reason supporting [2]."
+      },
+      {
+        id: "L1-05",
+        difficulty: "Level 1",
+        topic: "School Lunches",
+        label: "Single linked move",
+        statements: [
+          "Students who eat a balanced midday meal maintain steadier afternoon focus.",
+          "Universal free school lunch programs ensure every student receives a balanced midday meal.",
+          "Universal free school lunch programs help students maintain steadier afternoon focus."
+        ],
+        edges: [{ from: [1, 2], to: 3 }],
+        explanation: "Linked inference: [1] and [2] must be combined to support the conclusion [3]."
+      },
+      {
+        id: "L1-06",
+        difficulty: "Level 1",
+        topic: "Digital Privacy",
+        label: "Single convergent move",
+        statements: [
+          "Users should disable unused browser extensions.",
+          "Unmaintained extensions frequently contain unpatched security flaws.",
+          "Many free extensions collect and sell browsing histories to third-party brokers."
+        ],
+        edges: [{ from: [2], to: 1 }, { from: [3], to: 1 }],
+        explanation: "Convergent: [2] (security risk) and [3] (privacy risk) independently support [1]."
+      },
+      {
+        id: "L1-07",
+        difficulty: "Level 1",
+        topic: "Energy Grids",
+        label: "Single divergent move",
+        statements: [
+          "Grid-scale battery farms are dropping rapidly in installation cost.",
+          "Utilities will store more midday solar power for evening peak demand.",
+          "Older natural-gas peaker plants will run for fewer hours each year."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [1], to: 3 }],
+        explanation: "Divergent: [1] independently supports both consequence [2] and consequence [3]."
+      },
+      {
+        id: "L1-08",
+        difficulty: "Level 1",
+        topic: "Preventive Health",
+        label: "Single linked move",
+        statements: [
+          "Public health clinics should prioritize interventions that save more money than they cost.",
+          "Routine childhood vaccination programs cost far less than treating outbreaks.",
+          "Public health clinics should prioritize routine childhood vaccination programs."
+        ],
+        edges: [{ from: [1, 2], to: 3 }],
+        explanation: "Linked: [1] states a policy rule and [2] supplies the matching fact; together they yield [3]."
+      },
+      {
+        id: "L1-09",
+        difficulty: "Level 1",
+        topic: "Local Markets",
+        label: "Single convergent move",
+        statements: [
+          "Weekly farmers' markets shorten the distance food travels from field to table.",
+          "Weekly farmers' markets keep a larger share of grocery spending inside the local region.",
+          "Town councils should reserve central squares for weekend farmers' markets."
+        ],
+        edges: [{ from: [1], to: 3 }, { from: [2], to: 3 }],
+        explanation: "Convergent: [1] and [2] each stand alone as separate reasons for [3]."
+      },
+      {
+        id: "L1-10",
+        difficulty: "Level 1",
+        topic: "Public Transit",
+        label: "Single serial move",
+        statements: [
+          "Dedicated bus lanes stop buses from getting stuck in single-occupancy car traffic.",
+          "Commuters can rely on bus arrival times during morning rush hour."
+        ],
+        edges: [{ from: [1], to: 2 }],
+        explanation: "Direct single inference: [1] supports [2]."
+      },
+
+      // -----------------------------------------------------------------------
+      // LEVEL 2 — DUAL MOVES (10)
+      // 2 inferential moves: linked + serial, short 2-step serial,
+      // divergent + serial, or linked + convergent. (3–4 statements)
+      // -----------------------------------------------------------------------
+      {
+        id: "L2-01",
+        difficulty: "Level 2",
+        topic: "Remote Work",
+        label: "Linked + serial",
+        statements: [
+          "Firms that offer flexible remote work retain experienced staff longer.",
+          "Replacing a mid-career employee typically costs more than half their annual salary.",
+          "Lower turnover saves companies substantial recruitment expenses.",
+          "Mid-sized tech firms should make hybrid work permanent."
+        ],
+        edges: [{ from: [1, 2], to: 3 }, { from: [3], to: 4 }],
+        explanation: "[1] and [2] link to establish [3], which then supports conclusion [4]."
+      },
+      {
+        id: "L2-02",
+        difficulty: "Level 2",
+        topic: "Late School Starts",
+        label: "2-step serial",
+        statements: [
+          "Adolescent circadian rhythms naturally shift toward falling asleep later.",
+          "High schools starting before 8 am leave teenagers chronically sleep-deprived.",
+          "High schools should push their first bell back to at least 8:30 am."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2], to: 3 }],
+        explanation: "Two-step serial chain: [1] supports [2], which in turn supports [3]."
+      },
+      {
+        id: "L2-03",
+        difficulty: "Level 2",
+        topic: "Plastic Packaging",
+        label: "Linked + convergent",
+        statements: [
+          "Supermarkets should stop wrapping fresh produce in single-use plastic film.",
+          "Unwrapped produce spoils slightly faster in warm weather.",
+          "Retailers can offset faster spoilage by using refrigerated misting displays.",
+          "Single-use plastic film is rarely accepted by curbside recycling programs."
+        ],
+        edges: [{ from: [2, 3], to: 1 }, { from: [4], to: 1 }],
+        explanation: "[2] and [3] link together to neutralize the spoilage concern, while [4] independently supports [1]."
+      },
+      {
+        id: "L2-04",
+        difficulty: "Level 2",
+        topic: "Autonomous Vehicles",
+        label: "Linked + serial",
+        statements: [
+          "Human distraction causes the majority of fatal highway collisions.",
+          "Autonomous braking systems never become drowsy or check a phone.",
+          "Self-driving freight trucks will lower highway fatality rates.",
+          "Insurers will gradually cut liability premiums for autonomous fleets."
+        ],
+        edges: [{ from: [1, 2], to: 3 }, { from: [3], to: 4 }],
+        explanation: "[1] and [2] link to support [3], which then drives conclusion [4]."
+      },
+      {
+        id: "L2-05",
+        difficulty: "Level 2",
+        topic: "Open-Access Journals",
+        label: "Linked + convergent",
+        statements: [
+          "Paywalls block doctors and independent researchers from reading new studies.",
+          "Taxpayers already fund the bulk of university research through public grants.",
+          "Publicly funded scientific research should appear in open-access journals.",
+          "People who fund a public resource should be able to read the results without a second fee."
+        ],
+        edges: [{ from: [1], to: 3 }, { from: [2, 4], to: 3 }],
+        explanation: "[1] is an independent practical reason, while [2] and [4] link as a fairness reason supporting [3]."
+      },
+      {
+        id: "L2-06",
+        difficulty: "Level 2",
+        topic: "Urban Density",
+        label: "Divergent + serial",
+        statements: [
+          "Allowing duplexes near train stations lowers average commute distances.",
+          "More homes near transit expand the local property tax base.",
+          "Lower commute distances cut annual household spending on petrol."
+        ],
+        edges: [{ from: [1], to: 3 }],
+        // Let's keep L2-06 strictly 2 moves: divergent from 2 to 1 and 3? Better: explicit 4 nodes or clean 3-node divergent!
+        statements: [
+          "Cities are legalizing duplexes near major train stations.",
+          "Average household commute distances in those districts are falling.",
+          "More residents are walking to neighborhood shops during evenings."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [1], to: 3 }],
+        explanation: "Divergent: [1] separately supports both [2] (shorter commutes) and [3] (more walking to local shops)."
+      },
+      {
+        id: "L2-07",
+        difficulty: "Level 2",
+        topic: "Water Fluoridation",
+        label: "Linked + convergent",
+        statements: [
+          "Community water fluoridation reduces tooth decay across every age group.",
+          "Health authorities should maintain fluoridated municipal water supplies.",
+          "Equitable dental protection matters most where affordable dentists are scarce.",
+          "Low-income children see the steepest drop in cavities from fluoridated tap water."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [3, 4], to: 2 }],
+        explanation: "[1] supports [2] directly, while [3] and [4] link together as an equity argument for [2]."
+      },
+      {
+        id: "L2-08",
+        difficulty: "Level 2",
+        topic: "Digital Textbooks",
+        label: "Convergent (2 moves)",
+        statements: [
+          "Digital textbooks offer built-in audio read-aloud tools and instant search.",
+          "School districts should replace heavy hardcover textbooks with digital editions.",
+          "Updating digital editions costs far less than reprinting thousands of hardcovers."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [3], to: 2 }],
+        explanation: "Convergent: [1] and [3] give two independent reasons supporting conclusion [2]."
+      },
+      {
+        id: "L2-09",
+        difficulty: "Level 2",
+        topic: "Solar Mandates",
+        label: "2-step serial",
+        statements: [
+          "Rooftop solar panels generate peak electricity during hot sunny afternoons.",
+          "Peak afternoon generation eases strain on local air-conditioning transformers.",
+          "Regulators should streamline permitting for residential rooftop solar."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2], to: 3 }],
+        explanation: "Serial chain: [1] leads to [2], which supports policy conclusion [3]."
+      },
+      {
+        id: "L2-10",
+        difficulty: "Level 2",
+        topic: "Right to Repair",
+        label: "Serial + linked",
+        statements: [
+          "Manufacturers should sell spare parts and manuals to independent repair shops.",
+          "Repair monopolies artificially inflate the cost of fixing phones and appliances.",
+          "Higher repair costs push consumers to discard fixable electronics early.",
+          "Lawmakers have a duty to curb preventable electronic waste."
+        ],
+        edges: [{ from: [2], to: 3 }, { from: [3, 4], to: 1 }],
+        explanation: "[2] supports [3], which then links with the duty principle [4] to establish [1]."
+      },
+
+      // -----------------------------------------------------------------------
+      // LEVEL 3 — MULTI-PREMISE (10)
+      // 3 premises, 2 moves: richer natural-language arguments combining
+      // serial, linked, convergent, or divergent patterns. (4 statements)
+      // -----------------------------------------------------------------------
+      {
+        id: "L3-01",
+        difficulty: "Level 3",
+        topic: "School Uniforms",
+        label: "3 premises • linked + convergent",
+        statements: [
+          "Strict uniform policies suppress students' ability to express personal identity.",
+          "Public high schools should replace mandatory uniforms with a simple dress code.",
+          "Young people need safe, low-stakes ways to experiment with self-expression.",
+          "Mandatory uniforms force low-income families to buy branded items from one supplier."
+        ],
+        edges: [{ from: [1, 3], to: 2 }, { from: [4], to: 2 }],
+        explanation: "[1] and [3] link together as a developmental argument; [4] adds an independent affordability reason for [2]."
+      },
+      {
+        id: "L3-02",
+        difficulty: "Level 3",
+        topic: "Food Labeling",
+        label: "3 premises • linked + convergent",
+        statements: [
+          "Consumers consistently underestimate the sugar content of flavored yogurts.",
+          "Regulators should mandate front-of-pack traffic-light nutrition labels.",
+          "Clear visual warnings lead shoppers to choose lower-sugar alternatives.",
+          "Lower daily added sugar lowers long-term rates of type 2 diabetes."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [3, 4], to: 2 }],
+        explanation: "[1] stands alone as a problem statement, while [3] and [4] link to show the health payoff of [2]."
+      },
+      {
+        id: "L3-03",
+        difficulty: "Level 3",
+        topic: "Pet Adoption",
+        label: "3 premises • linked + convergent",
+        statements: [
+          "Commercial breeders often prioritize physical appearance over genetic health.",
+          "Prospective dog owners should adopt from shelters rather than buy from breeders.",
+          "Mixed-breed shelter dogs face fewer hereditary joint and breathing disorders.",
+          "Shelter adoption directly lowers the number of healthy animals euthanized."
+        ],
+        edges: [{ from: [1, 3], to: 2 }, { from: [4], to: 2 }],
+        explanation: "[1] and [3] link as a health comparison; [4] is an independent ethical reason supporting [2]."
+      },
+      {
+        id: "L3-04",
+        difficulty: "Level 3",
+        topic: "Carbon Taxes",
+        label: "3 premises • linked + convergent",
+        statements: [
+          "A uniform carbon tax lets firms choose the cheapest way to cut emissions.",
+          "Rebating revenue equally to households offsets higher energy bills for low-income families.",
+          "Economists should favor carbon taxes over rigid technology mandates.",
+          "Rigid mandates force companies to buy specific gear even when cheaper options exist."
+        ],
+        edges: [{ from: [1, 4], to: 3 }, { from: [2], to: 3 }],
+        explanation: "[1] and [4] link to contrast taxes with mandates; [2] gives an independent equity reason for [3]."
+      },
+      {
+        id: "L3-05",
+        difficulty: "Level 3",
+        topic: "Homework Bans",
+        label: "3 premises • triple convergent",
+        statements: [
+          "Primary school homework shows virtually no link to higher test scores later on.",
+          "Evening assignments trigger unnecessary stress between parents and young children.",
+          "Primary schools should eliminate mandatory nightly homework.",
+          "Children benefit more from unstructured play and reading for pleasure after school."
+        ],
+        edges: [{ from: [1], to: 3 }, { from: [2], to: 3 }, { from: [4], to: 3 }],
+        explanation: "Three independent convergent premises ([1], [2], and [4]) each support conclusion [3]."
+      },
+      {
+        id: "L3-06",
+        difficulty: "Level 3",
+        topic: "Public Libraries",
+        label: "3 premises • linked + convergent",
+        statements: [
+          "Extended evening hours allow shift workers to access quiet study spaces.",
+          "Municipal libraries should stay open until 9 pm on weeknights.",
+          "Keeping the branch open longer requires only one extra staff member per night.",
+          "Any public service that expands access at minimal staffing cost merits funding."
+        ],
+        edges: [{ from: [3, 4], to: 2 }, { from: [1], to: 2 }],
+        explanation: "[3] and [4] link together (cost vs. rule), while [1] provides an independent reason supporting [2]."
+      },
+      {
+        id: "L3-07",
+        difficulty: "Level 3",
+        topic: "Civic Voting",
+        label: "3 premises • serial + convergent",
+        statements: [
+          "Compulsory voting ensures election results reflect the whole population.",
+          "Democracies should require eligible citizens to cast a ballot.",
+          "Compulsory voting cuts the funds parties spend merely mobilizing their base.",
+          "Lower mobilization costs help independent candidates compete fairly."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [3], to: 4 }, { from: [4], to: 2 }],
+        explanation: "[1] supports [2] directly, while serial chain [3]→[4] converges on [2]."
+      },
+      {
+        id: "L3-08",
+        difficulty: "Level 3",
+        topic: "Microplastics",
+        label: "3 premises • divergent + serial",
+        statements: [
+          "Synthetic clothing sheds thousands of microplastic fibers during each wash cycle.",
+          "Wastewater treatment plants fail to capture the smallest synthetic fibers.",
+          "Municipalities should require fine lint filters in new washing machines.",
+          "Microplastic fibers accumulate inside coastal shellfish harvested for food."
+        ],
+        edges: [{ from: [1, 2], to: 4 }, { from: [4], to: 3 }],
+        explanation: "[1] and [2] link to explain [4], which then supports policy conclusion [3]."
+      },
+      {
+        id: "L3-09",
+        difficulty: "Level 3",
+        topic: "Urban Trees",
+        label: "3 premises • serial chain",
+        statements: [
+          "Neighborhoods with dense canopies stay several degrees cooler in heatwaves.",
+          "City budgets should fund more street trees in low-income suburbs.",
+          "Lower outdoor temperatures reduce household reliance on air conditioning.",
+          "Cutting peak cooling demand lowers both power bills and blackout risks."
+        ],
+        edges: [{ from: [1], to: 3 }, { from: [3], to: 4 }, { from: [4], to: 2 }],
+        explanation: "Serial chain: [1]→[3]→[4]→[2], with conclusion [2] placed second."
+      },
+      {
+        id: "L3-10",
+        difficulty: "Level 3",
+        topic: "Night Markets",
+        label: "3 premises • divergent",
+        statements: [
+          "Cities are pedestrianizing historic laneways for weekend night markets.",
+          "Street food vendors gain low-overhead spaces to launch new businesses.",
+          "Evening foot traffic deters petty vandalism along otherwise quiet blocks.",
+          "Young families enjoy free outdoor music and dining options close to home."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [1], to: 3 }, { from: [1], to: 4 }],
+        explanation: "Three-way divergent structure: premise [1] independently supports [2], [3], and [4]."
+      },
+
+      // -----------------------------------------------------------------------
+      // LEVEL 4 — COMPLEX (10)
+      // 3–4 premises, 2–3 moves: multi-stage cascades, double-linked
+      // convergences, or divergent branches with neutralizers. (4–5 statements)
+      // -----------------------------------------------------------------------
+      {
+        id: "L4-01",
+        difficulty: "Level 4",
+        topic: "Four-Day Workweek",
+        label: "4 premises • serial + convergent",
+        statements: [
+          "Employees working four-day weeks report sharply lower rates of burnout.",
+          "Lower burnout reduces unplanned sick leave across project teams.",
+          "Organizations should trial a four-day workweek with no reduction in pay.",
+          "Reduced sick leave keeps project timelines more predictable.",
+          "A four-day schedule gives firms a major edge when recruiting scarce talent."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2], to: 4 }, { from: [4], to: 3 }, { from: [5], to: 3 }],
+        explanation: "Serial chain [1]→[2]→[4] converges with independent premise [5] to support conclusion [3]."
+      },
+      {
+        id: "L4-02",
+        difficulty: "Level 4",
+        topic: "Museum Admission",
+        label: "4 premises • double-linked",
+        statements: [
+          "Free general admission raises attendance among underrepresented families.",
+          "Publicly funded museums should drop entry fees for permanent collections.",
+          "Broad participation is the core justification for spending taxes on museums.",
+          "Temporary exhibitions can still charge ticket fees to cover curation costs.",
+          "Museum cafés earn more revenue when overall foot traffic rises."
+        ],
+        edges: [{ from: [1, 3], to: 2 }, { from: [4, 5], to: 2 }],
+        explanation: "Double-linked convergent argument: [1+3] (public mission) and [4+5] (revenue offset) independently support [2]."
+      },
+      {
+        id: "L4-03",
+        difficulty: "Level 4",
+        topic: "Short-Term Rentals",
+        label: "4 premises • serial + linked",
+        statements: [
+          "Converting apartments into holiday rentals shrinks long-term housing supply.",
+          "Shrinking supply drives up monthly rents for local workers.",
+          "Rising rents force hospitality staff to commute from far outside the city.",
+          "Tourist cities should cap nights a residential home may be rented to visitors.",
+          "Cities that lose local workers face declining neighborhood stability."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2], to: 3 }, { from: [3, 5], to: 4 }],
+        explanation: "Serial chain [1]→[2]→[3]; then [3] links with [5] to support conclusion [4]."
+      },
+      {
+        id: "L4-04",
+        difficulty: "Level 4",
+        topic: "Public Transit Fares",
+        label: "4 premises • serial + convergent",
+        statements: [
+          "Eliminating bus fares removes the time riders spend tapping cards.",
+          "Faster boarding allows buses to finish more loops per hour with the same fleet.",
+          "Transit agencies can expect lower operating costs per passenger trip.",
+          "Free fares also attract drivers who would otherwise clog rush-hour streets.",
+          "City councils should make inner-city bus routes fare-free."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2], to: 3 }, { from: [3], to: 5 }, { from: [4], to: 5 }],
+        explanation: "Chain [1]→[2]→[3] feeds into [5] alongside the independent congestion argument [4]."
+      },
+      {
+        id: "L4-05",
+        difficulty: "Level 4",
+        topic: "Algorithmic Hiring",
+        label: "4 premises • linked cascade",
+        statements: [
+          "Automated résumé-screening tools learn patterns from past hiring records.",
+          "Firms with historically biased records pass those biases into the tool.",
+          "Regulators should mandate independent audits before firms deploy hiring AI.",
+          "Applicants rarely know whether a machine or human rejected their résumé.",
+          "Unaccountable screening systems undermine equal opportunity law."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2, 4], to: 5 }, { from: [5], to: 3 }],
+        explanation: "[1]→[2] establishes automated bias. [2] links with [4] (opacity) to yield [5], which drives [3]."
+      },
+      {
+        id: "L4-06",
+        difficulty: "Level 4",
+        topic: "Academic Tenure",
+        label: "4 premises • double-stage linked",
+        statements: [
+          "Research challenging entrenched interests takes years to yield clear results.",
+          "Universities should preserve tenure protections for research faculty.",
+          "Scholars without job security face pressure to pick safe, short-term topics.",
+          "Society relies on universities to investigate long-term questions firms ignore.",
+          "Short-term incentives starve foundational science of high-risk inquiry."
+        ],
+        edges: [{ from: [1, 3], to: 5 }, { from: [5, 4], to: 2 }],
+        explanation: "Two-stage linked cascade: [1+3] establish [5], which then links with [4] to support [2]."
+      },
+      {
+        id: "L4-07",
+        difficulty: "Level 4",
+        topic: "Congestion Pricing",
+        label: "4 premises • serial + neutralizer",
+        statements: [
+          "Charging motorists to enter downtown during peak hours cuts gridlock quickly.",
+          "Lower gridlock speeds up deliveries for local shops and restaurants.",
+          "Downtown businesses inside priced zones report steadier foot traffic.",
+          "Skeptics worry that road charges penalize lower-income commuters unfairly.",
+          "Dedicating toll revenue to frequent transit neutralizes the equity objection."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2], to: 3 }, { from: [4, 5], to: 3 }],
+        explanation: "[1]→[2]→[3] builds the business case; [4+5] link to neutralize the equity objection and support [3]."
+      },
+      {
+        id: "L4-08",
+        difficulty: "Level 4",
+        topic: "Nuclear Energy",
+        label: "4 premises • linked + convergent",
+        statements: [
+          "Solar and wind output fluctuates sharply across calm, overcast weeks.",
+          "Decarbonizing electricity requires reliable zero-carbon power around the clock.",
+          "Grid planners should extend the operating life of safe existing nuclear plants.",
+          "Closing existing reactors early typically triggers higher natural-gas generation.",
+          "Utility-scale batteries cannot yet bridge multi-week seasonal lulls affordably."
+        ],
+        edges: [{ from: [1, 5], to: 2 }, { from: [2], to: 3 }, { from: [4], to: 3 }],
+        explanation: "[1] and [5] link to establish [2], which supports [3] alongside independent premise [4]."
+      },
+      {
+        id: "L4-09",
+        difficulty: "Level 4",
+        topic: "Smartphones in Schools",
+        label: "4 premises • double-linked",
+        statements: [
+          "Even a silenced phone sitting face-down reduces working memory capacity.",
+          "High schools should keep phones in locked pouches during class hours.",
+          "Teenagers rely on group chats for social connection during lunch breaks.",
+          "Removing phones only during class preserves breaks while protecting focus.",
+          "Students retain complex material better when working memory is undivided."
+        ],
+        edges: [{ from: [1, 5], to: 2 }, { from: [3, 4], to: 2 }],
+        explanation: "Double-linked structure: [1+5] (focus) and [3+4] (preserving breaks) both independently support [2]."
+      },
+      {
+        id: "L4-10",
+        difficulty: "Level 4",
+        topic: "Urban Density",
+        label: "4 premises • linked + convergent",
+        statements: [
+          "Suburban sprawl stretches water mains and roads across vast distances.",
+          "Cities should legalize duplexes and low-rise apartments near train stations.",
+          "Maintaining dispersed infrastructure costs more per household than compact areas.",
+          "Gentle density near transit cuts average household car trips sharply.",
+          "Higher tax revenues from compact areas help keep municipal budgets solvent."
+        ],
+        edges: [{ from: [1, 3], to: 5 }, { from: [5], to: 2 }, { from: [4], to: 2 }],
+        explanation: "[1+3] establish [5] (municipal solvency), which converges with [4] to support [2]."
+      },
+
+      // -----------------------------------------------------------------------
+      // LEVEL 5 — MASTERY (10)
+      // 3–5 premises, 2–3 inferential moves: dense natural-language arguments
+      // combining serial, linked, convergent, and/or divergent inferences.
+      // -----------------------------------------------------------------------
+      {
+        id: "L5-01",
+        difficulty: "Level 5",
+        topic: "Patent Law",
+        label: "4 premises • linked cascade",
+        statements: [
+          "Pharmaceutical patents grant twenty-year monopolies to recover R&D costs.",
+          "Monopoly prices place life-saving drugs out of reach in low-income nations.",
+          "Compulsory licensing lets generic makers produce essential drugs in crises.",
+          "Global trade treaties should expand compulsory licensing for essential medicines.",
+          "Drug firms still earn most revenue from wealthy domestic markets."
+        ],
+        edges: [{ from: [1, 2], to: 3 }, { from: [3, 5], to: 4 }],
+        explanation: "[1+2] establish the case for [3]; [3] links with [5] (preserving R&D incentives) to yield [4]."
+      },
+      {
+        id: "L5-02",
+        difficulty: "Level 5",
+        topic: "AI Copyright",
+        label: "4 premises • double-linked cascade",
+        statements: [
+          "Generative image models mimic distinctive styles after ingesting human artworks.",
+          "Courts should not treat commercial AI training on scraped art as automatic fair use.",
+          "Fair use protects transformative works that do not substitute for the original market.",
+          "AI trained on a living illustrator's portfolio competes for the same commissions.",
+          "Uncompensated substitution collapses the economic incentive to create original art."
+        ],
+        edges: [{ from: [1, 4], to: 3 }, { from: [3, 5], to: 2 }],
+        explanation: "[1+4] link to show direct market substitution against principle [3]; [3+5] link to support [2]."
+      },
+      {
+        id: "L5-03",
+        difficulty: "Level 5",
+        topic: "Voter ID Laws",
+        label: "4 premises • double-linked cascade",
+        statements: [
+          "In-person voter impersonation is extraordinarily rare in national elections.",
+          "Strict photo-ID mandates deter elderly, student, and low-income citizens.",
+          "Legislatures should not pass strict ID rules without free, automatic IDs.",
+          "Any rule blocking more legitimate voters than fraud harms democratic legitimacy.",
+          "Democratic legitimacy depends on broad access paired with proportionate rules."
+        ],
+        edges: [{ from: [1, 2], to: 4 }, { from: [4, 5], to: 3 }],
+        explanation: "[1+2] establish [4] (disproportionate harm). [4] then links with [5] to establish [3]."
+      },
+      {
+        id: "L5-04",
+        difficulty: "Level 5",
+        topic: "Flood Insurance",
+        label: "4 premises • serial + linked",
+        statements: [
+          "Subsidized flood insurance hides the true financial risk of coastal building.",
+          "Underpriced risk encourages developers to build in repeatedly flooded zones.",
+          "Repeated rebuilding traps taxpayers in escalating disaster payouts.",
+          "Lawmakers should phase out insurance subsidies for new coastal construction.",
+          "Limiting the phase-out to new builds protects existing owners from insolvency."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2], to: 3 }, { from: [3, 5], to: 4 }],
+        explanation: "Serial chain [1]→[2]→[3] builds the fiscal case; [3] links with equity qualifier [5] to support [4]."
+      },
+      {
+        id: "L5-05",
+        difficulty: "Level 5",
+        topic: "University Admissions",
+        label: "4 premises • double-linked",
+        statements: [
+          "Standardized exams correlate strongly with family income and private tutoring.",
+          "Elite universities should retain scores as one optional factor.",
+          "High school grade inflation varies wildly between wealthy and poor schools.",
+          "Dropping scores leaves officers relying more on polished essays and activities.",
+          "Test scores still flag prepared students from obscure, underfunded schools."
+        ],
+        edges: [{ from: [1, 4], to: 2 }, { from: [3, 5], to: 2 }],
+        explanation: "Double-linked argument: [1+4] expose flaws in dropping tests; [3+5] show their diagnostic value for [2]."
+      },
+      {
+        id: "L5-06",
+        difficulty: "Level 5",
+        topic: "Gig Economy",
+        label: "4 premises • linked + serial",
+        statements: [
+          "Rideshare apps set fares unilaterally and deactivate drivers via algorithm.",
+          "Independent contractors are defined by genuine control over pricing and schedule.",
+          "Gig drivers should receive baseline minimum-wage and injury protections.",
+          "Apps that shift injury costs onto drivers gain an edge over regulated taxis.",
+          "Unfair cost-shifting distorts competition across urban transport."
+        ],
+        edges: [{ from: [1, 2], to: 3 }, { from: [4], to: 5 }, { from: [5], to: 3 }],
+        explanation: "[1+2] link as a legal-classification argument for [3]. Separately, [4]→[5] establishes market distortion supporting [3]."
+      },
+      {
+        id: "L5-07",
+        difficulty: "Level 5",
+        topic: "Space Debris",
+        label: "4 premises • serial + linked",
+        statements: [
+          "Mega-constellations are multiplying high-speed objects in low-Earth orbit.",
+          "A single collision can scatter thousands of fragments threatening neighbors.",
+          "Uncontrolled debris could render vital orbits unusable for decades.",
+          "Regulators should require de-orbiting bonds before launching new fleets.",
+          "Bonds ensure companies internalize cleanup costs rather than littering the sky."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2], to: 3 }, { from: [3, 5], to: 4 }],
+        explanation: "Serial risk escalation [1]→[2]→[3]; [3] links with accountability mechanism [5] to support [4]."
+      },
+      {
+        id: "L5-08",
+        difficulty: "Level 5",
+        topic: "Antibiotic Use",
+        label: "4 premises • serial + linked",
+        statements: [
+          "Industrial farms feed low-dose antibiotics to healthy livestock for growth.",
+          "Constant low-dose exposure breeds drug-resistant bacteria inside animal guts.",
+          "Resistant bacteria jump to humans through contaminated meat and runoff.",
+          "Ministries should ban non-therapeutic antibiotic use in livestock.",
+          "Losing effective antibiotics threatens routine surgeries and cancer treatments."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2], to: 3 }, { from: [3, 5], to: 4 }],
+        explanation: "[1]→[2]→[3] traces the biological pathway; [3] links with the medical stakes in [5] to establish [4]."
+      },
+      {
+        id: "L5-09",
+        difficulty: "Level 5",
+        topic: "Privacy Law",
+        label: "4 premises • double-linked cascade",
+        statements: [
+          "Data brokers collect location histories and logs without explicit consent.",
+          "Most users click 'accept' on forty-page policies just to open everyday apps.",
+          "Notice-and-consent fails to give citizens meaningful control over data.",
+          "Lawmakers should shift privacy law to strict limits on data collection.",
+          "Effective law restricts what firms gather rather than burdening users."
+        ],
+        edges: [{ from: [1, 2], to: 3 }, { from: [3, 5], to: 4 }],
+        explanation: "[1+2] establish [3] (notice-and-consent failure). [3] links with standard [5] to support [4]."
+      },
+      {
+        id: "L5-10",
+        difficulty: "Level 5",
+        topic: "Taxing Sugary Drinks",
+        label: "4 premises • serial + linked",
+        statements: [
+          "Low-income households spend a larger budget share on sugary beverages.",
+          "Critics argue soda taxes are regressive on lower-income grocery budgets.",
+          "Low-income communities also suffer higher rates of untreated diabetes.",
+          "Counting health savings alongside taxes yields net gains for those families.",
+          "Health agencies should retain modest excise taxes on sugary drinks."
+        ],
+        edges: [{ from: [1], to: 2 }, { from: [2, 3], to: 4 }, { from: [4], to: 5 }],
+        explanation: "[1] sets up [2]; [2] links with health disparity [3] to yield [4] (net gains), driving conclusion [5]."
+      }
+    ];
+
+    const QUESTIONS = ARGUMENT_QUESTIONS.map(q => ({
+      ...q,
+      numProps: q.statements.length,
+      label: q.label || `${q.statements.length - 1} premises • ${q.edges.length} moves`
+    }));
+
+    // =========================================================================
+    // PERSISTENCE & STATE
+    // =========================================================================
+    const STORAGE_KEY = "argument_mapping_drills_v4";
+
+    function loadPersisted() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { bestStreak: 0, seenIds: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          bestStreak: Number(parsed.bestStreak) || 0,
+          seenIds: Array.isArray(parsed.seenIds) ? parsed.seenIds : []
+        };
+      } catch (e) {
+        return { bestStreak: 0, seenIds: [] };
+      }
+    }
+
+    function savePersisted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          bestStreak: state.bestStreak,
+          seenIds: state.seenIds
+        }));
+      } catch (e) {}
+    }
+
+    const persisted = loadPersisted();
+    const state = {
+      streak: 0,
+      bestStreak: persisted.bestStreak,
+      seenIds: persisted.seenIds,
+      difficultyMode: "progressive",
+      currentQuestion: null,
+      answered: false,
+      sessionAnswered: 0,
+      sessionCorrect: 0,
+      runStartTime: Date.now()
+    };
+
+    // DOM Refs
+    const headerCountBadgeEl = document.getElementById("headerCountBadge");
+    const totalBankDisplayEl = document.getElementById("totalBankDisplay");
+    const streakCountEl = document.getElementById("streakCount");
+    const streakBadgeEl = document.getElementById("streakBadge");
+    const streakStatusPillEl = document.getElementById("streakStatusPill");
+    const streakNodesEl = document.getElementById("streakNodes");
+    const difficultySelectEl = document.getElementById("difficultySelect");
+    const bestStreakDisplayEl = document.getElementById("bestStreakDisplay");
+    const drillCardEl = document.getElementById("drillCard");
+    const victoryCardEl = document.getElementById("victoryCard");
+    const questionIdBadgeEl = document.getElementById("questionIdBadge");
+    const questionTopicBadgeEl = document.getElementById("questionTopicBadge");
+    const questionStructureBadgeEl = document.getElementById("questionStructureBadge");
+    const questionDifficultyBadgeEl = document.getElementById("questionDifficultyBadge");
+    const poolRemainingCountEl = document.getElementById("poolRemainingCount");
+    const statementsListEl = document.getElementById("statementsList");
+    const feedbackBoxEl = document.getElementById("feedbackBox");
+    const feedbackIconEl = document.getElementById("feedbackIcon");
+    const feedbackTitleEl = document.getElementById("feedbackTitle");
+    const feedbackExplanationEl = document.getElementById("feedbackExplanation");
+    const canonicalEdgesTextEl = document.getElementById("canonicalEdgesText");
+    const canonicalDiagramSvgEl = document.getElementById("canonicalDiagramSvg");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const sessionTotalDisplayEl = document.getElementById("sessionTotalDisplay");
+    const sessionAccuracyDisplayEl = document.getElementById("sessionAccuracyDisplay");
+    const totalSeenDisplayEl = document.getElementById("totalSeenDisplay");
+    const resetProgressBtn = document.getElementById("resetProgressBtn");
+    const victoryAccuracyEl = document.getElementById("victoryAccuracy");
+    const victoryTimeEl = document.getElementById("victoryTime");
+
+    // Dynamic question bank counts
+    headerCountBadgeEl.textContent = `${QUESTIONS.length} Unique Arguments`;
+    totalBankDisplayEl.textContent = QUESTIONS.length;
+
+    // =========================================================================
+    // DIAGRAM BUILDER
+    // =========================================================================
+    const diag = {
+      nodes: {},
+      links: [],
+      arrows: [],
+      mode: "move",
+      selectedSource: null,
+      draggingId: null,
+      dragOffsetX: 0,
+      dragOffsetY: 0
+    };
+
+    const diagramCanvasEl = document.getElementById("diagramCanvas");
+    const diagramSvgLayer = document.getElementById("diagramSvgLayer");
+    const diagramNodesLayer = document.getElementById("diagramNodesLayer");
+    const diagramReadoutEl = document.getElementById("diagramReadout");
+    const diagModeMoveBtn = document.getElementById("diagModeMove");
+    const diagModeArrowBtn = document.getElementById("diagModeArrow");
+    const diagClearBtn = document.getElementById("diagClearBtn");
+    const checkDiagramBtn = document.getElementById("checkDiagramBtn");
+
+    function linkKey(ids) {
+      return [...ids].sort((a, b) => a - b).join("+");
+    }
+
+    function getNodeLinkGroup(nodeId) {
+      return diag.links.find(g => g.includes(nodeId)) || null;
+    }
+
+    function normalizeDiagramEdges(arrows) {
+      return arrows.map(a => {
+        if (a.from.type === "link") {
+          const sorted = String(a.from.id).split("+").map(Number).sort((x, y) => x - y);
+          return `(${sorted.join("+")})->${a.to}`;
+        }
+        return `${a.from.id}->${a.to}`;
+      }).sort();
+    }
+
+    function normalizeExpectedEdges(edges) {
+      return edges.map(e => {
+        const from = [...e.from].sort((a, b) => a - b);
+        if (from.length > 1) return `(${from.join("+")})->${e.to}`;
+        return `${from[0]}->${e.to}`;
+      }).sort();
+    }
+
+    function setDiagMode(mode) {
+      diag.mode = mode;
+      diag.selectedSource = null;
+      if (mode === "move") {
+        diagModeMoveBtn.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-stone-900 text-white cursor-pointer transition";
+        diagModeArrowBtn.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer transition";
+      } else {
+        diagModeArrowBtn.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-700 text-white cursor-pointer transition";
+        diagModeMoveBtn.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer transition";
+      }
+      renderDiagram();
+    }
+
+    diagModeMoveBtn.addEventListener("click", () => setDiagMode("move"));
+    diagModeArrowBtn.addEventListener("click", () => setDiagMode("arrow"));
+    diagClearBtn.addEventListener("click", () => {
+      if (state.answered) return;
+      initDiagram();
+    });
+
+    function initDiagram() {
+      diag.nodes = {};
+      diag.links = [];
+      diag.arrows = [];
+      diag.selectedSource = null;
+
+      const q = state.currentQuestion;
+      if (q) {
+        const rect = diagramCanvasEl.getBoundingClientRect();
+        const canvasW = rect.width || 680;
+        const n = q.numProps;
+        const cols = Math.min(n, 3);
+        const rows = Math.ceil(n / cols);
+        const xSpacing = Math.min(165, (canvasW - 120) / Math.max(1, cols - 1));
+        const totalW = (cols - 1) * xSpacing;
+        const startX = (canvasW - totalW) / 2;
+        const startY = rows === 1 ? 140 : 88;
+        const ySpacing = 110;
+
+        for (let i = 1; i <= n; i++) {
+          const row = Math.floor((i - 1) / cols);
+          const col = (i - 1) % cols;
+          diag.nodes[i] = {
+            x: cols === 1 ? canvasW / 2 : startX + col * xSpacing,
+            y: startY + row * ySpacing
+          };
+        }
+      }
+
+      setDiagMode("move");
+      checkDiagramBtn.disabled = false;
+      checkDiagramBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      renderDiagram();
+    }
+
+    function renderDiagram() {
+      const q = state.currentQuestion;
+      if (!q) return;
+
+      diagramSvgLayer.innerHTML = `
+        <defs>
+          <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1c1917" />
+          </marker>
+        </defs>
+      `;
+
+      const linkCenters = {};
+      diag.links.forEach((group) => {
+        const sorted = [...group].filter(id => diag.nodes[id]).sort((a, b) => diag.nodes[a].x - diag.nodes[b].x);
+        if (sorted.length < 2) return;
+        const xs = sorted.map(id => diag.nodes[id].x);
+        const ys = sorted.map(id => diag.nodes[id].y);
+        const minX = Math.min(...xs) - 22;
+        const maxX = Math.max(...xs) + 22;
+        const avgY = ys.reduce((a, b) => a + b, 0) / ys.length;
+        const barY = avgY + 26;
+        const key = linkKey(sorted);
+        linkCenters[key] = { x: (minX + maxX) / 2, y: barY };
+
+        const isSelected = diag.selectedSource && diag.selectedSource.type === "link" && diag.selectedSource.id === key;
+
+        for (let k = 0; k < sorted.length - 1; k++) {
+          const px = (diag.nodes[sorted[k]].x + diag.nodes[sorted[k + 1]].x) / 2;
+          const py = (diag.nodes[sorted[k]].y + diag.nodes[sorted[k + 1]].y) / 2 + 5;
+          const plus = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          plus.setAttribute("x", px);
+          plus.setAttribute("y", py);
+          plus.setAttribute("text-anchor", "middle");
+          plus.setAttribute("font-size", "16");
+          plus.setAttribute("font-weight", "700");
+          plus.setAttribute("fill", "#1c1917");
+          plus.textContent = "+";
+          diagramSvgLayer.appendChild(plus);
+        }
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", minX);
+        line.setAttribute("y1", barY);
+        line.setAttribute("x2", maxX);
+        line.setAttribute("y2", barY);
+        line.setAttribute("stroke", isSelected ? "#1d4ed8" : "#1c1917");
+        line.setAttribute("stroke-width", isSelected ? "4.5" : "3");
+        line.setAttribute("stroke-linecap", "round");
+        line.style.cursor = "pointer";
+        line.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.answered) return;
+          if (diag.mode === "arrow") {
+            diag.selectedSource = { type: "link", id: key };
+            renderDiagram();
+          } else {
+            diag.links = diag.links.filter(g => linkKey(g) !== key);
+            diag.arrows = diag.arrows.filter(a => !(a.from.type === "link" && a.from.id === key));
+            renderDiagram();
+          }
+        });
+        diagramSvgLayer.appendChild(line);
+      });
+
+      diag.arrows.forEach((a, idx) => {
+        const toNode = diag.nodes[a.to];
+        if (!toNode) return;
+        let sx, sy;
+        if (a.from.type === "link") {
+          const c = linkCenters[a.from.id];
+          if (!c) return;
+          sx = c.x;
+          sy = c.y + 2;
+        } else {
+          const fn = diag.nodes[a.from.id];
+          if (!fn) return;
+          sx = fn.x;
+          sy = fn.y + 20;
+        }
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", sx);
+        line.setAttribute("y1", sy);
+        line.setAttribute("x2", toNode.x);
+        line.setAttribute("y2", toNode.y - 23);
+        line.setAttribute("stroke", "#1c1917");
+        line.setAttribute("stroke-width", "2.2");
+        line.setAttribute("marker-end", "url(#arrowHead)");
+        line.style.cursor = "pointer";
+        line.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.answered) return;
+          diag.arrows.splice(idx, 1);
+          renderDiagram();
+        });
+        diagramSvgLayer.appendChild(line);
+      });
+
+      diagramNodesLayer.innerHTML = "";
+      Object.keys(diag.nodes).forEach((idStr) => {
+        const id = Number(idStr);
+        const pos = diag.nodes[id];
+        const isSelected = diag.selectedSource && diag.selectedSource.type === "node" && diag.selectedSource.id === id;
+
+        const el = document.createElement("div");
+        el.textContent = id;
+        el.style.left = `${pos.x - 20}px`;
+        el.style.top = `${pos.y - 20}px`;
+        el.className = `pointer-events-auto absolute w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs border-2 transition-colors ${
+          isSelected
+            ? "bg-blue-600 text-white border-blue-700"
+            : "bg-white text-stone-900 border-stone-900 hover:bg-stone-50"
+        } ${diag.mode === "move" ? "cursor-grab active:cursor-grabbing" : "cursor-crosshair"}`;
+
+        el.addEventListener("pointerdown", (e) => {
+          if (state.answered) return;
+          e.stopPropagation();
+          if (diag.mode === "arrow") {
+            if (!diag.selectedSource) {
+              diag.selectedSource = { type: "node", id };
+            } else {
+              const src = diag.selectedSource;
+              const srcContainsTarget = src.type === "node" ? src.id === id : src.id.split("+").map(Number).includes(id);
+              if (!srcContainsTarget) {
+                const exists = diag.arrows.some(a => a.from.type === src.type && String(a.from.id) === String(src.id) && a.to === id);
+                if (!exists) {
+                  diag.arrows.push({ from: { type: src.type, id: src.id }, to: id });
+                }
+              }
+              diag.selectedSource = null;
+            }
+            renderDiagram();
+            return;
+          }
+          const rect = diagramCanvasEl.getBoundingClientRect();
+          diag.draggingId = id;
+          diag.dragOffsetX = e.clientX - rect.left - pos.x;
+          diag.dragOffsetY = e.clientY - rect.top - pos.y;
+          el.setPointerCapture(e.pointerId);
+        });
+
+        el.addEventListener("pointermove", (e) => {
+          if (diag.draggingId !== id) return;
+          const rect = diagramCanvasEl.getBoundingClientRect();
+          const nx = Math.min(rect.width - 26, Math.max(26, e.clientX - rect.left - diag.dragOffsetX));
+          const ny = Math.min(rect.height - 34, Math.max(26, e.clientY - rect.top - diag.dragOffsetY));
+          diag.nodes[id] = { x: nx, y: ny };
+          renderDiagram();
+        });
+
+        el.addEventListener("pointerup", () => {
+          if (diag.draggingId !== id) return;
+          diag.draggingId = null;
+          const cur = diag.nodes[id];
+          const myGroup = getNodeLinkGroup(id);
+          Object.keys(diag.nodes).forEach((otherStr) => {
+            const other = Number(otherStr);
+            if (other === id) return;
+            const oPos = diag.nodes[other];
+            if (Math.abs(cur.y - oPos.y) < 34 && Math.abs(cur.x - oPos.x) < 92 && Math.abs(cur.x - oPos.x) > 10) {
+              const otherGroup = getNodeLinkGroup(other);
+              if (!myGroup && !otherGroup) {
+                diag.links.push([id, other].sort((a, b) => a - b));
+              } else if (myGroup && !otherGroup) {
+                myGroup.push(other);
+                myGroup.sort((a, b) => a - b);
+              } else if (!myGroup && otherGroup) {
+                otherGroup.push(id);
+                otherGroup.sort((a, b) => a - b);
+              }
+              diag.nodes[other].y = cur.y;
+            }
+          });
+          renderDiagram();
+        });
+
+        diagramNodesLayer.appendChild(el);
+      });
+
+      const norm = normalizeDiagramEdges(diag.arrows);
+      diagramReadoutEl.textContent = norm.length ? norm.join(", ") : "empty";
+    }
+
+    // =========================================================================
+    // UPGRADED CANONICAL SVG RENDERER
+    // Handles serial, convergent, linked, AND divergent structures cleanly
+    // (including multiple outgoing arrows from a single node or linked bar).
+    // =========================================================================
+    function buildCanonicalSvg(edges, numProps) {
+      const markerDef = `<defs><marker id="cArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/></marker></defs>`;
+      const circle = (cx, cy, n) => `<circle cx="${cx}" cy="${cy}" r="12" fill="#fff" stroke="#1c1917" stroke-width="1.8"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#1c1917">${n}</text>`;
+
+      const depth = {};
+      for (let i = 1; i <= numProps; i++) depth[i] = 0;
+      for (let pass = 0; pass < numProps + 2; pass++) {
+        edges.forEach(e => {
+          const maxFrom = Math.max(...e.from.map(n => depth[n]));
+          if (depth[e.to] < maxFrom + 1) depth[e.to] = maxFrom + 1;
+        });
+      }
+
+      const maxDepth = Math.max(...Object.values(depth));
+      const layers = {};
+      for (let d = 0; d <= maxDepth; d++) layers[d] = [];
+      for (let i = 1; i <= numProps; i++) layers[depth[i]].push(i);
+
+      const coords = {};
+      const width = 200;
+      const rowH = 54;
+      const height = (maxDepth + 1) * rowH + 16;
+
+      for (let d = 0; d <= maxDepth; d++) {
+        const nodes = layers[d];
+        const step = width / (nodes.length + 1);
+        nodes.forEach((n, idx) => {
+          coords[n] = { x: step * (idx + 1), y: 24 + d * rowH };
+        });
+      }
+
+      // Track outgoing arrow count per target/source so divergent edges fan out cleanly
+      const drawnBars = new Set();
+      let svgBody = "";
+
+      edges.forEach(e => {
+        const target = coords[e.to];
+        if (e.from.length === 1) {
+          const src = coords[e.from[0]];
+          const dx = target.x - src.x;
+          const dy = target.y - src.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const ux = dx / len;
+          const uy = dy / len;
+          const x1 = src.x + ux * 12;
+          const y1 = src.y + uy * 12;
+          const x2 = target.x - ux * 14;
+          const y2 = target.y - uy * 14;
+          svgBody += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#059669" stroke-width="1.8" marker-end="url(#cArr)"/>`;
+        } else {
+          const sorted = [...e.from].sort((a, b) => coords[a].x - coords[b].x);
+          const xs = sorted.map(n => coords[n].x);
+          const ys = sorted.map(n => coords[n].y);
+          const barY = Math.max(...ys) + 18;
+          const minX = Math.min(...xs) - 10;
+          const maxX = Math.max(...xs) + 10;
+          const midX = (minX + maxX) / 2;
+          const barKey = sorted.join("+");
+          if (!drawnBars.has(barKey)) {
+            drawnBars.add(barKey);
+            svgBody += `<line x1="${minX}" y1="${barY}" x2="${maxX}" y2="${barY}" stroke="#1c1917" stroke-width="2" stroke-linecap="round"/>`;
+            for (let k = 0; k < sorted.length - 1; k++) {
+              const px = (coords[sorted[k]].x + coords[sorted[k + 1]].x) / 2;
+              const py = (coords[sorted[k]].y + coords[sorted[k + 1]].y) / 2 + 4;
+              svgBody += `<text x="${px}" y="${py}" text-anchor="middle" font-size="11" font-weight="700" fill="#1c1917">+</text>`;
+            }
+          }
+          const dx = target.x - midX;
+          const dy = target.y - barY;
+          const len = Math.hypot(dx, dy) || 1;
+          const x2 = target.x - (dx / len) * 14;
+          const y2 = target.y - (dy / len) * 14;
+          svgBody += `<line x1="${midX}" y1="${barY + 1}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#059669" stroke-width="1.8" marker-end="url(#cArr)"/>`;
+        }
+      });
+
+      for (let i = 1; i <= numProps; i++) {
+        svgBody += circle(coords[i].x, coords[i].y, i);
+      }
+
+      return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${markerDef}${svgBody}</svg>`;
+    }
+
+    // =========================================================================
+    // STREAK, 5-LEVEL SELECTION, FEEDBACK & CELEBRATIONS
+    // =========================================================================
+    function renderStreakNodes() {
+      streakNodesEl.innerHTML = "";
+      for (let i = 1; i <= 10; i++) {
+        const node = document.createElement("div");
+        const isCompleted = i <= state.streak;
+        const isCurrent = i === state.streak + 1 && state.streak < 10;
+        let classes = "h-8 sm:h-9 rounded-lg flex items-center justify-center text-xs font-bold transition-all duration-300 select-none ";
+        if (isCompleted) classes += "bg-emerald-600 text-white shadow-xs scale-[1.02]";
+        else if (isCurrent) classes += "bg-blue-50 text-blue-800 border-2 border-blue-600";
+        else classes += "bg-stone-100 text-stone-400 border border-stone-200/80";
+        node.className = classes;
+        node.textContent = isCompleted ? "✓" : i;
+        streakNodesEl.appendChild(node);
+      }
+
+      streakCountEl.textContent = state.streak;
+      if (state.streak === 0) {
+        streakStatusPillEl.textContent = "Ready • Need 10 in a row";
+        streakStatusPillEl.className = "text-xs font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600";
+      } else if (state.streak < 4) {
+        streakStatusPillEl.textContent = "Building momentum";
+        streakStatusPillEl.className = "text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700";
+      } else if (state.streak < 7) {
+        streakStatusPillEl.textContent = "Solid rhythm";
+        streakStatusPillEl.className = "text-xs font-medium px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700";
+      } else if (state.streak < 9) {
+        streakStatusPillEl.textContent = "Deep focus — stay sharp";
+        streakStatusPillEl.className = "text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800";
+      } else if (state.streak === 9) {
+        streakStatusPillEl.textContent = "MATCH POINT (9/10)!";
+        streakStatusPillEl.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300";
+      } else {
+        streakStatusPillEl.textContent = "10/10 COMPLETE!";
+        streakStatusPillEl.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+      }
+    }
+
+    function getTargetDifficulty() {
+      if (state.difficultyMode !== "progressive") return state.difficultyMode;
+      // Progressive: streak 0-1 = L1, 2-3 = L2, 4-5 = L3, 6-7 = L4, 8-9 = L5
+      if (state.streak <= 1) return "Level 1";
+      if (state.streak <= 3) return "Level 2";
+      if (state.streak <= 5) return "Level 3";
+      if (state.streak <= 7) return "Level 4";
+      return "Level 5";
+    }
+
+    function pickNextQuestion() {
+      const target = getTargetDifficulty();
+      let candidates = target === "all" ? QUESTIONS : QUESTIONS.filter(q => q.difficulty === target);
+      let unseen = candidates.filter(q => !state.seenIds.includes(q.id));
+      if (unseen.length === 0) {
+        const candidateIds = new Set(candidates.map(q => q.id));
+        state.seenIds = state.seenIds.filter(id => !candidateIds.has(id));
+        savePersisted();
+        unseen = candidates.filter(q => !state.currentQuestion || q.id !== state.currentQuestion.id);
+        if (unseen.length === 0) unseen = candidates;
+      }
+      return unseen[Math.floor(Math.random() * unseen.length)];
+    }
+
+    function loadNextQuestion() {
+      if (state.streak === 0) state.runStartTime = Date.now();
+      state.answered = false;
+      const q = pickNextQuestion();
+      state.currentQuestion = q;
+
+      questionIdBadgeEl.textContent = `#${q.id}`;
+      questionTopicBadgeEl.textContent = q.topic;
+      questionStructureBadgeEl.textContent = q.label;
+
+      statementsListEl.innerHTML = "";
+      q.statements.forEach((stmt, idx) => {
+        const li = document.createElement("li");
+        li.className = "flex items-start gap-3";
+        li.innerHTML = `<span class="font-sans text-xs font-bold text-stone-500 bg-white border border-stone-300 rounded-full w-6 h-6 flex items-center justify-center shrink-0 mt-1">${idx + 1}</span><span>${stmt}</span>`;
+        statementsListEl.appendChild(li);
+      });
+
+      const diffStyles = {
+        "Level 1": "px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200",
+        "Level 2": "px-2.5 py-0.5 rounded-full font-semibold bg-teal-50 text-teal-700 border border-teal-200",
+        "Level 3": "px-2.5 py-0.5 rounded-full font-semibold bg-sky-50 text-sky-700 border border-sky-200",
+        "Level 4": "px-2.5 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-800 border border-amber-200",
+        "Level 5": "px-2.5 py-0.5 rounded-full font-semibold bg-purple-50 text-purple-800 border border-purple-200"
+      };
+      questionDifficultyBadgeEl.className = diffStyles[q.difficulty] || diffStyles["Level 1"];
+      questionDifficultyBadgeEl.textContent = q.difficulty;
+
+      poolRemainingCountEl.textContent = QUESTIONS.filter(item => !state.seenIds.includes(item.id)).length;
+      feedbackBoxEl.classList.add("hidden");
+      initDiagram();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const confettiLayerEl = document.getElementById("confettiLayer");
+    const streakBreakBannerEl = document.getElementById("streakBreakBanner");
+    const streakBreakBannerTextEl = document.getElementById("streakBreakBannerText");
+    let breakBannerTimeout = null;
+
+    function launchConfetti() {
+      confettiLayerEl.innerHTML = "";
+      const colors = ["#059669", "#10B981", "#F59E0B", "#1E3A8A", "#3B82F6", "#D97706"];
+      for (let i = 0; i < 48; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        const size = 6 + Math.random() * 6;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size * (Math.random() > 0.5 ? 1.45 : 0.9)}px`;
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.setProperty("--drift-x", `${(Math.random() - 0.5) * 180}px`);
+        piece.style.setProperty("--spin", `${(Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 420)}deg`);
+        piece.style.setProperty("--dur", `${1.6 + Math.random() * 1.1}s`);
+        piece.style.animationDelay = `${Math.random() * 0.28}s`;
+        confettiLayerEl.appendChild(piece);
+      }
+      setTimeout(() => { confettiLayerEl.innerHTML = ""; }, 3100);
+    }
+
+    function triggerNodeWave() {
+      streakNodesEl.querySelectorAll("div").forEach((node, idx) => {
+        node.classList.remove("animate-node-wave");
+        void node.offsetWidth;
+        node.style.animationDelay = `${idx * 45}ms`;
+        node.classList.add("animate-node-wave");
+      });
+    }
+
+    function triggerStreakBreakEffect(prev) {
+      if (prev > 0) {
+        const nodes = streakNodesEl.querySelectorAll("div");
+        for (let i = 0; i < Math.min(prev, nodes.length); i++) {
+          nodes[i].classList.remove("animate-node-break");
+          void nodes[i].offsetWidth;
+          nodes[i].style.animationDelay = `${(prev - 1 - i) * 35}ms`;
+          nodes[i].classList.add("animate-node-break");
+        }
+      }
+      streakBreakBannerTextEl.textContent = prev >= 1
+        ? `Streak of ${prev} Broken — Back to 0 / 10`
+        : "Missed — Streak stays at 0 / 10";
+      streakBreakBannerEl.classList.remove("opacity-0", "-translate-y-4");
+      streakBreakBannerEl.classList.add("opacity-100", "translate-y-0");
+      if (breakBannerTimeout) clearTimeout(breakBannerTimeout);
+      breakBannerTimeout = setTimeout(() => {
+        streakBreakBannerEl.classList.add("opacity-0", "-translate-y-4");
+        streakBreakBannerEl.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    function gradeDiagram() {
+      if (state.answered || !state.currentQuestion) return;
+      state.answered = true;
+      checkDiagramBtn.disabled = true;
+      checkDiagramBtn.classList.add("opacity-50", "cursor-not-allowed");
+
+      const userEdges = normalizeDiagramEdges(diag.arrows);
+      const expectedEdges = normalizeExpectedEdges(state.currentQuestion.edges);
+      const isCorrect = userEdges.length === expectedEdges.length && userEdges.every((val, i) => val === expectedEdges[i]);
+
+      if (!state.seenIds.includes(state.currentQuestion.id)) {
+        state.seenIds.push(state.currentQuestion.id);
+      }
+
+      const prevStreak = state.streak;
+      state.sessionAnswered += 1;
+      if (isCorrect) {
+        state.sessionCorrect += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      } else {
+        state.streak = 0;
+      }
+
+      savePersisted();
+      renderStreakNodes();
+      updateStatsUI();
+
+      feedbackBoxEl.classList.remove("hidden");
+      canonicalEdgesTextEl.textContent = expectedEdges.join(", ");
+      canonicalDiagramSvgEl.innerHTML = buildCanonicalSvg(state.currentQuestion.edges, state.currentQuestion.numProps);
+
+      if (isCorrect) {
+        streakBadgeEl.classList.remove("animate-pop");
+        void streakBadgeEl.offsetWidth;
+        streakBadgeEl.classList.add("animate-pop");
+        if (state.streak === 10) {
+          triggerNodeWave();
+          launchConfetti();
+        }
+        feedbackBoxEl.className = state.streak === 10
+          ? "mt-6 rounded-xl p-4 sm:p-5 border-2 border-emerald-400 bg-emerald-50 shadow-xs"
+          : "mt-6 rounded-xl p-4 sm:p-5 border border-emerald-200 bg-emerald-50/60";
+        feedbackIconEl.className = "w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 font-bold text-sm mt-0.5";
+        feedbackIconEl.textContent = "✓";
+        feedbackTitleEl.className = "font-bold text-base mb-1 text-emerald-900";
+        feedbackTitleEl.textContent = state.streak === 10
+          ? "10 / 10 — Flawless Streak Complete!"
+          : `Correct! Streak advanced to ${state.streak} / 10`;
+        nextQuestionBtn.textContent = state.streak === 10 ? "View Mastery Summary →" : "Next Question →";
+      } else {
+        drillCardEl.classList.remove("animate-card-break");
+        void drillCardEl.offsetWidth;
+        drillCardEl.classList.add("animate-card-break");
+        triggerStreakBreakEffect(prevStreak);
+        feedbackBoxEl.className = "mt-6 rounded-xl p-4 sm:p-5 border-2 border-red-300 bg-red-50";
+        feedbackIconEl.className = "w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0 font-bold text-sm mt-0.5";
+        feedbackIconEl.textContent = "✕";
+        feedbackTitleEl.className = "font-bold text-base mb-1 text-red-900";
+        feedbackTitleEl.textContent = prevStreak >= 1
+          ? `Streak Broken (${prevStreak} → 0 / 10)`
+          : "Incorrect — Streak Stays at 0 / 10";
+        nextQuestionBtn.textContent = "Restart Streak at 1 →";
+      }
+
+      feedbackExplanationEl.textContent = state.currentQuestion.explanation;
+      poolRemainingCountEl.textContent = QUESTIONS.filter(item => !state.seenIds.includes(item.id)).length;
+    }
+
+    function updateStatsUI() {
+      bestStreakDisplayEl.textContent = state.bestStreak;
+      sessionTotalDisplayEl.textContent = state.sessionAnswered;
+      totalSeenDisplayEl.textContent = state.seenIds.length;
+      sessionAccuracyDisplayEl.textContent = state.sessionAnswered === 0
+        ? "—"
+        : `${Math.round((state.sessionCorrect / state.sessionAnswered) * 100)}% (${state.sessionCorrect}/${state.sessionAnswered})`;
+    }
+
+    function handleContinue() {
+      if (state.streak >= 10) {
+        drillCardEl.classList.add("hidden");
+        victoryCardEl.classList.remove("hidden", "animate-victory-rise");
+        void victoryCardEl.offsetWidth;
+        victoryCardEl.classList.add("animate-victory-rise");
+        launchConfetti();
+        const acc = state.sessionAnswered > 0 ? Math.round((state.sessionCorrect / state.sessionAnswered) * 100) : 100;
+        victoryAccuracyEl.textContent = `${acc}%`;
+        const elapsed = Math.max(1, Math.floor((Date.now() - state.runStartTime) / 1000));
+        victoryTimeEl.textContent = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+      } else {
+        loadNextQuestion();
+      }
+    }
+
+    // Events
+    checkDiagramBtn.addEventListener("click", gradeDiagram);
+    nextQuestionBtn.addEventListener("click", handleContinue);
+    playAgainBtn.addEventListener("click", () => {
+      state.streak = 0;
+      state.runStartTime = Date.now();
+      victoryCardEl.classList.add("hidden");
+      drillCardEl.classList.remove("hidden");
+      renderStreakNodes();
+      loadNextQuestion();
+    });
+    difficultySelectEl.addEventListener("change", (e) => {
+      state.difficultyMode = e.target.value;
+      loadNextQuestion();
+    });
+    resetProgressBtn.addEventListener("click", () => {
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.seenIds = [];
+      state.sessionAnswered = 0;
+      state.sessionCorrect = 0;
+      savePersisted();
+      renderStreakNodes();
+      updateStatsUI();
+      loadNextQuestion();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+      const key = e.key.toLowerCase();
+      if (state.answered && (key === "enter" || key === " ")) {
+        e.preventDefault();
+        handleContinue();
+      }
+    });
+
+    // Boot
+    renderStreakNodes();
+    updateStatsUI();
+    loadNextQuestion();
+  </script>
+</body>
+</html>
