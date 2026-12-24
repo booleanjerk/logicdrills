@@ -137,17 +137,17 @@
         ATAR Critical Reasoning Skills
       </h2>
       <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
-        Every drill requires <strong class="text-stone-900">10 consecutive correct answers</strong> to succeed. <br><br>Missing a single question immediately resets your streak to <code class="font-mono text-xs bg-stone-200/70 px-1.5 py-0.5 rounded">0 / 10</code>. <br> <br>Get streaks in all 7 banks to unlock Grand Master Mode.
+        Every drill requires <strong class="text-stone-900">10 consecutive correct answers</strong> to succeed. <br><br>Missing a single question immediately resets your streak to <code class="font-mono text-xs bg-stone-200/70 px-1.5 py-0.5 rounded">0 / 10</code>. <br> <br>Get streaks in all 8 banks to unlock Grand Master Mode.
       </p>
     </div>
-<!-- Shown only when every question in all 8 banks has been seen -->
+    <!-- Shown only when every question in all 9 banks has been seen -->
     <div id="allSeenBanner" class="hidden max-w-2xl mx-auto w-full bg-amber-50 border border-amber-300/80 text-amber-950 rounded-2xl p-4 sm:p-5 text-center shadow-xs">
       <div class="text-xl mb-1">🙇</div>
       <p class="font-serif text-base sm:text-lg font-medium leading-relaxed">
-        You have seen every single question across all 8 banks, including Grand Master Mode. We bow in humble respect to your critical reasoning faculties.
+        You have seen every single question across all 9 banks, including Grand Master Mode. We bow in humble respect to your critical reasoning faculties.
       </p>
     </div>
-    <!-- Grid of 8 Question Banks -->
+    <!-- Grid of 9 Question Banks -->
     <div id="bankCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-2">
       <!-- Populated dynamically from QUESTION_BANKS -->
     </div>
@@ -233,7 +233,7 @@
           <span id="questionDifficultyBadge" class="px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
             Easy
           </span>
-          <span class="text-stone-400 hidden sm:inline">Pool: <span id="poolRemainingCount">105</span> unseen</span>
+          <span class="text-stone-400 hidden sm:inline">Pool: <span id="poolRemainingCount">120</span> unseen</span>
         </div>
       </div>
 
@@ -401,13 +401,14 @@
       const prereqs = getPrerequisiteBankIds();
       return prereqs.every(id => getBankRecord(id).bestStreak >= 10);
     }
+
     function hasSeenAllQuestionsEverywhere() {
-  return BANK_ORDER.every((bankId) => {
-    const bank = QUESTION_BANKS[bankId];
-    const record = getBankRecord(bankId);
-    return record.seenIds.length >= bank.questions.length;
-  });
-}
+      return BANK_ORDER.every((bankId) => {
+        const bank = QUESTION_BANKS[bankId];
+        const record = getBankRecord(bankId);
+        return record.seenIds.length >= bank.questions.length;
+      });
+    }
 
     // =========================================================================
     // DOM ELEMENT REFERENCES
@@ -416,7 +417,7 @@
     const allSeenBannerEl = document.getElementById("allSeenBanner");
     const bankCardsGrid = document.getElementById("bankCardsGrid");
     const drillWorkspace = document.getElementById("drillWorkspace");
-const resetAllProgressBtn = document.getElementById("resetAllProgressBtn");
+    const resetAllProgressBtn = document.getElementById("resetAllProgressBtn");
     const activeBankTitleBanner = document.getElementById("activeBankTitleBanner");
     const activeBankRuleSummary = document.getElementById("activeBankRuleSummary");
     const switchBankInlineBtn = document.getElementById("switchBankInlineBtn");
@@ -456,13 +457,13 @@ const resetAllProgressBtn = document.getElementById("resetAllProgressBtn");
     // QUESTION BANK SELECTION SCREEN RENDERING
     // =========================================================================
     function renderBankSelector() {
-        if (allSeenBannerEl) {
-  if (hasSeenAllQuestionsEverywhere()) {
-    allSeenBannerEl.classList.remove("hidden");
-  } else {
-    allSeenBannerEl.classList.add("hidden");
-  }
-}
+      if (allSeenBannerEl) {
+        if (hasSeenAllQuestionsEverywhere()) {
+          allSeenBannerEl.classList.remove("hidden");
+        } else {
+          allSeenBannerEl.classList.add("hidden");
+        }
+      }
       bankCardsGrid.innerHTML = "";
       const prereqIds = getPrerequisiteBankIds();
       const masteredCount = getCompletedPrereqCount();
@@ -504,7 +505,7 @@ const resetAllProgressBtn = document.getElementById("resetAllProgressBtn");
                   : "bg-blue-50 text-blue-800 border border-blue-200/80"
               }">
                 ${isLocked
-                  ? "🔒 Locked • Complete Banks 1–7"
+                  ? `🔒 Locked • Complete Banks 1–${prereqIds.length}`
                   : isMastered
                   ? `✓ Mastered • ${bank.badge}`
                   : bank.badge}
@@ -556,7 +557,7 @@ const resetAllProgressBtn = document.getElementById("resetAllProgressBtn");
                 : "text-stone-600"
             } mb-4">
               ${isLocked
-                ? "Achieve a 10/10 streak in all 7 other question banks to unlock the Grand Master Mode."
+                ? `Achieve a 10/10 streak in all ${prereqIds.length} other question banks to unlock the Grand Master Mode.`
                 : bank.description}
             </p>
           </div>
@@ -616,7 +617,7 @@ const resetAllProgressBtn = document.getElementById("resetAllProgressBtn");
     }
 
     function selectQuestionBank(bankId) {
-        if (bankId === "grand-mixed-mastery" && !isGrandMixedUnlocked()) return;
+      if (bankId === "grand-mixed-mastery" && !isGrandMixedUnlocked()) return;
       state.activeBankId = bankId;
       state.streak = 0;
       state.answered = false;
@@ -877,7 +878,6 @@ const resetAllProgressBtn = document.getElementById("resetAllProgressBtn");
     }
 
     function triggerStreakBreakEffect(previousStreak) {
-      // Flash the nodes that were previously lit
       if (previousStreak > 0) {
         const nodes = streakNodesEl.querySelectorAll("div");
         for (let i = 0; i < Math.min(previousStreak, nodes.length); i++) {
@@ -888,7 +888,6 @@ const resetAllProgressBtn = document.getElementById("resetAllProgressBtn");
         }
       }
 
-      // Show brief top toast banner when breaking an active streak (or simple reset on 0)
       if (previousStreak >= 1) {
         streakBreakBannerTextEl.textContent = `Streak of ${previousStreak} Broken — Back to 0 / 10`;
       } else {
@@ -1077,26 +1076,25 @@ const resetAllProgressBtn = document.getElementById("resetAllProgressBtn");
     });
 
     resetAllProgressBtn.addEventListener("click", () => {
-  const confirmed = confirm(
-    "Reset all streaks and mastery progress? Your seen questions will be kept so you continue getting fresh ones, and Grand Master Mode will be re-locked."
-  );
-  if (!confirmed) return;
+      const confirmed = confirm(
+        "Reset all streaks and mastery progress? Your seen questions will be kept so you continue getting fresh ones, and Grand Master Mode will be re-locked."
+      );
+      if (!confirmed) return;
 
-  // Reset best streaks while preserving seenIds for every bank
-  Object.keys(state.bankStats).forEach((bankId) => {
-    state.bankStats[bankId].bestStreak = 0;
-  });
+      Object.keys(state.bankStats).forEach((bankId) => {
+        state.bankStats[bankId].bestStreak = 0;
+      });
 
-  state.gmmUnlocked = false;
-  state.streak = 0;
-  state.sessionAnswered = 0;
-  state.sessionCorrect = 0;
-  state.currentQuestion = null;
+      state.gmmUnlocked = false;
+      state.streak = 0;
+      state.sessionAnswered = 0;
+      state.sessionCorrect = 0;
+      state.currentQuestion = null;
 
-  savePersistedState();
-  renderBankSelector();
-  updateStatsUI();
-});
+      savePersistedState();
+      renderBankSelector();
+      updateStatsUI();
+    });
 
     nextQuestionBtn.addEventListener("click", handleContinue);
     playAgainBtn.addEventListener("click", startNewRun);
@@ -1126,20 +1124,20 @@ const resetAllProgressBtn = document.getElementById("resetAllProgressBtn");
       } else if (state.answered && (key === "enter" || key === " ")) {
         e.preventDefault();
         handleContinue();
-      
-    }
+      }
     });
-// Near your other event listeners at the bottom:
+
     const secretUnlockBtn = document.getElementById("secretUnlockBtn");
-if (secretUnlockBtn) {
-  secretUnlockBtn.addEventListener("click", () => {
-    state.gmmUnlocked = !state.gmmUnlocked;
-    savePersistedState();
-    renderBankSelector();
-    secretUnlockBtn.textContent = state.gmmUnlocked ? "✓" : "✕";
-    setTimeout(() => { secretUnlockBtn.textContent = "π"; }, 1200);
-  });
-}
+    if (secretUnlockBtn) {
+      secretUnlockBtn.addEventListener("click", () => {
+        state.gmmUnlocked = !state.gmmUnlocked;
+        savePersistedState();
+        renderBankSelector();
+        secretUnlockBtn.textContent = state.gmmUnlocked ? "✓" : "✕";
+        setTimeout(() => { secretUnlockBtn.textContent = "π"; }, 1200);
+      });
+    }
+
     // =========================================================================
     // INITIALIZE APPLICATION ON BANK SELECTION SCREEN
     // =========================================================================

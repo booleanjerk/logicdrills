@@ -4340,6 +4340,627 @@ function buildGrandMixedBank() {
 
 const GRAND_MIXED_QUESTIONS = buildGrandMixedBank();
 
+/**
+ * ============================================================================
+ * INFORMAL FALLACIES BANK (120 QUESTIONS ACROSS ALL 16 FALLACIES)
+ * ============================================================================
+ */
+const FALLACY_TEMPLATES = [
+  {
+    name: "Genetic fallacy",
+    topic: "Origin & Truth",
+    distractors: ["Ad hominem", "Argument from irrelevant authority", "Begging the question"],
+    examples: [
+      {
+        passage: "You can ignore that proposal for bike lanes because it was originally dreamed up by a lobbyist back in the 1990s.",
+        explanation: "Dismissing an idea purely because of its origin or history rather than evaluating its current merits commits the genetic fallacy."
+      },
+      {
+        passage: "The belief in universal human rights is invalid since it first gained popularity in eighteenth-century European salons.",
+        explanation: "Judging the truth or validity of a belief solely by its historical or cultural origin is the genetic fallacy."
+      },
+      {
+        passage: "That nutrition study must be wrong—it started as a blog post on a wellness website.",
+        explanation: "Rejecting a claim strictly on the basis of where it came from rather than inspecting its evidence is the genetic fallacy."
+      },
+      {
+        passage: "We shouldn't trust the new traffic algorithm because it was adapted from old military software.",
+        explanation: "Assuming an idea is flawed simply because of its earlier source commits the genetic fallacy."
+      },
+      {
+        passage: "Of course that recipe is superior; it originated in a royal palace kitchen centuries ago.",
+        explanation: "The genetic fallacy can also be positive—assuming something is true or better solely because of its prestigious origin."
+      },
+      {
+        passage: "I refuse to accept the metric system because it was invented during a turbulent political revolution.",
+        explanation: "Evaluating a system based on the circumstances of its birth rather than its practical merits is the genetic fallacy."
+      },
+      {
+        passage: "That scientific term is meaningless because it was coined by an alchemist who believed in turning lead into gold.",
+        explanation: "A concept's historical origin does not determine whether the modern claim or term is valid."
+      },
+      {
+        passage: "This charity's clean-water project shouldn't be supported because the founder's grandfather made his fortune in coal.",
+        explanation: "Judging the current project by the origin of its founder's family wealth commits the genetic fallacy."
+      }
+    ]
+  },
+  {
+    name: "Ad hominem",
+    topic: "Personal Attacks",
+    distractors: ["Straw man", "Genetic fallacy", "Ad populum"],
+    examples: [
+      {
+        passage: "Don't listen to Senator Patel's argument for cutting corporate taxes—he's been divorced twice and has terrible taste in suits.",
+        explanation: "Attacking the arguer's personal life and appearance instead of addressing the tax argument is an ad hominem fallacy."
+      },
+      {
+        passage: "Dr. Lin insists smoking causes lung disease, yet she smokes a pack a day herself. Therefore, her claim is false.",
+        explanation: "This is ad hominem tu quoque (appealing to hypocrisy): a speaker's personal inconsistency does not disprove the truth of their claim."
+      },
+      {
+        passage: "Of course Maya defends raising the minimum wage; she works part-time in a café, so she's biased.",
+        explanation: "Dismissing an argument solely by pointing to the speaker's personal self-interest or circumstance is circumstantial ad hominem."
+      },
+      {
+        passage: "You're only a first-year university student, so your critique of the city's zoning law can't be right.",
+        explanation: "Rejecting an argument based on the speaker's age or status rather than the quality of the reasoning is an ad hominem attack."
+      },
+      {
+        passage: "How can we trust Jordan's math proof when he's always rude to his colleagues?",
+        explanation: "Someone's personality or manners have no bearing on the validity of a mathematical proof (ad hominem)."
+      },
+      {
+        passage: "Liam argues that we should drive less to cut emissions, but he flew to Bali last summer, so we should ignore him.",
+        explanation: "Calling out hypocrisy does not refute the underlying environmental argument (ad hominem tu quoque)."
+      },
+      {
+        passage: "Chloe's economic forecast is obviously worthless because she's an arrogant elitist.",
+        explanation: "Using insults instead of counter-evidence to dismiss a forecast is an abusive ad hominem."
+      },
+      {
+        passage: "We can throw out Officer Grant's traffic safety report because he got a speeding ticket three years ago.",
+        explanation: "Pointing to a personal failing does not invalidate the data in the report (ad hominem)."
+      }
+    ]
+  },
+  {
+    name: "Hasty generalisation",
+    topic: "Insufficient Sample",
+    distractors: ["False dichotomy", "Post hoc ergo propter hoc", "Slippery slope"],
+    examples: [
+      {
+        passage: "I met two rude tourists from that country yesterday, so everyone from there must be unfriendly.",
+        explanation: "Drawing a sweeping conclusion about an entire nation from just two encounters is a hasty generalisation."
+      },
+      {
+        passage: "My cousin ate a raw-food diet for a week and felt great; clearly, raw food cures every chronic illness.",
+        explanation: "Generalising from a single short-term anecdote to a universal medical claim commits a hasty generalisation."
+      },
+      {
+        passage: "The first three pages of this textbook had typos. This entire publisher is incompetent.",
+        explanation: "Judging an entire publishing house from three pages is jumping to a conclusion on insufficient evidence."
+      },
+      {
+        passage: "Both rainy weekends this month saw slow sales at our bakery, so rain always ruins retail businesses.",
+        explanation: "A sample of two weekends is far too small to justify a universal rule about all retail businesses."
+      },
+      {
+        passage: "I tried one electric scooter and the battery died quickly. Electric vehicles are completely unreliable.",
+        explanation: "Inferring that all electric vehicles are unreliable from a single scooter is a hasty generalisation."
+      },
+      {
+        passage: "After interviewing three friends who dislike classical music, Leo concluded that nobody under 30 listens to Mozart.",
+        explanation: "Three friends form a tiny, unrepresentative sample for a claim about an entire generation."
+      },
+      {
+        passage: "My uncle smoked for fifty years and never got cancer, so smoking doesn't really harm people's health.",
+        explanation: "Using a single outlier anecdote to dismiss a population-wide conclusion is a hasty generalisation."
+      },
+      {
+        passage: "Our new intern missed one deadline this morning, proving that young workers have no work ethic.",
+        explanation: "Generalising about an entire age group from one person's single mistake commits a hasty generalisation."
+      }
+    ]
+  },
+  {
+    name: "Argument from irrelevant authority",
+    topic: "Misplaced Expertise",
+    distractors: ["Ad populum", "Genetic fallacy", "Argument from ignorance"],
+    examples: [
+      {
+        passage: "You should buy this cryptocurrency because a famous pop singer endorsed it on stage last night.",
+        explanation: "A pop singer's fame does not make them an authority on financial markets or cryptocurrency."
+      },
+      {
+        passage: "This herbal supplement must cure arthritis—my favorite Olympic sprinter swears by it.",
+        explanation: "Athletic excellence is irrelevant to evaluating clinical efficacy in rheumatology."
+      },
+      {
+        passage: "According to an acclaimed film director, quantum mechanics is fundamentally flawed.",
+        explanation: "Expertise in cinema does not transfer to theoretical physics (irrelevant authority)."
+      },
+      {
+        passage: "Climate change isn't a serious threat; after all, a retired television meteorologist wrote a blog post saying so.",
+        explanation: "Appeal to an authority outside the relevant specialized field of climate science commits this fallacy."
+      },
+      {
+        passage: "We should change the national tax code because an award-winning novelist recommended a flat tax in an interview.",
+        explanation: "Literary talent does not confer expertise in macroeconomics or tax policy."
+      },
+      {
+        passage: "My dentist told me that interest rates are guaranteed to drop next quarter, so I'm refinancing today.",
+        explanation: "A dentist is an expert on oral health, not central bank monetary policy."
+      },
+      {
+        passage: "This toothpaste is definitely the healthiest brand because an actor playing a doctor in a TV drama recommends it.",
+        explanation: "A fictional doctor portrayed by an actor has no genuine medical authority."
+      },
+      {
+        passage: "The Nobel Prize winner in literature says we should abolish vaccines, so they must be dangerous.",
+        explanation: "Prestige in one domain (literature) is irrelevant when judging claims in another (immunology)."
+      }
+    ]
+  },
+  {
+    name: "Argument from ignorance",
+    topic: "Absence of Proof",
+    distractors: ["Non sequitur", "False dichotomy", "Begging the question"],
+    examples: [
+      {
+        passage: "Nobody has ever proven that ghosts don't exist, so they must be real.",
+        explanation: "Claiming a proposition is true simply because it has not been proven false is an argument from ignorance."
+      },
+      {
+        passage: "Scientists haven't found life on Europa yet; therefore, Europa is definitely lifeless.",
+        explanation: "Absence of evidence is not conclusive evidence of absence—this is an argument from ignorance."
+      },
+      {
+        passage: "There is no proof that my neighbor didn't steal my bicycle, so he must be the thief.",
+        explanation: "Shifting the burden of proof so that lack of exculpatory evidence counts as guilt commits argument from ignorance."
+      },
+      {
+        passage: "No one can disprove that a giant invisible teapot orbits Mars, which shows it is probably there.",
+        explanation: "The inability to disprove an unfalsifiable claim does not make it true or probable."
+      },
+      {
+        passage: "Since no customer has ever filed a formal complaint about the software, it must be completely bug-free.",
+        explanation: "Assuming something is flawless merely because no counter-evidence has been reported commits argument from ignorance."
+      },
+      {
+        passage: "Astronomers haven't conclusively explained every detail of dark matter yet, so dark matter cannot exist.",
+        explanation: "Inferring non-existence from current gaps in knowledge is an argument from ignorance."
+      },
+      {
+        passage: "You can't prove that telepathy is impossible, so I'm right to believe I can read minds.",
+        explanation: "Using the lack of a disproof as positive support for a claim is an argument from ignorance."
+      },
+      {
+        passage: "We found no fingerprints at the warehouse, which proves no one entered the building that night.",
+        explanation: "Absence of fingerprints does not prove nobody entered (argument from ignorance)."
+      }
+    ]
+  },
+  {
+    name: "Equivocation",
+    topic: "Ambiguous Terms",
+    distractors: ["The definist fallacy", "Straw man", "Non sequitur"],
+    examples: [
+      {
+        passage: "A feather is light. What is light cannot be dark. Therefore, a feather cannot be dark.",
+        explanation: "The word 'light' shifts meaning from 'low in weight' in premise 1 to 'not dark / bright' in premise 2 (equivocation)."
+      },
+      {
+        passage: "All banks are beside rivers. I keep my savings in a bank. Therefore, my savings are beside a river.",
+        explanation: "'Bank' changes meaning from a 'riverbank' to a 'financial institution' mid-argument."
+      },
+      {
+        passage: "Every law requires a lawgiver. The law of gravity is a law. Therefore, gravity requires a lawgiver.",
+        explanation: "'Law' shifts between a human legal statute and a descriptive scientific regularity."
+      },
+      {
+        passage: "Only man is rational. No woman is a man. Therefore, no woman is rational.",
+        explanation: "'Man' shifts from meaning 'humanity as a whole' to meaning 'adult male.'"
+      },
+      {
+        passage: "I have the right to watch this movie, so it must be the right thing to do.",
+        explanation: "'Right' shifts from a legal/moral entitlement to what is ethically advisable or correct."
+      },
+      {
+        passage: "Nothing is better than eternal happiness. A cold sandwich is better than nothing. So a cold sandwich is better than eternal happiness.",
+        explanation: "'Nothing' is used as a quantifier ('not anything') in premise 1 and as a noun phrase ('zero food') in premise 2."
+      },
+      {
+        passage: "Fine for parking here? Well, it's fine if you don't mind paying a fine.",
+        explanation: "'Fine' shifts between 'acceptable' and 'monetary penalty' (equivocation)."
+      },
+      {
+        passage: "The sign says 'No dogs allowed,' and hot dogs are dogs, so you can't eat lunch in the park.",
+        explanation: "Shifting the meaning of 'dog' from a canine animal to a sausage is equivocation."
+      }
+    ]
+  },
+  {
+    name: "Appeal to adverse consequences",
+    topic: "Wishful / Fearful Thinking",
+    distractors: ["Slippery slope", "Ad populum", "Argument from ignorance"],
+    examples: [
+      {
+        passage: "The asteroid can't be on a collision course with Earth—if it were, our whole civilisation would be destroyed!",
+        explanation: "Concluding a claim is false simply because its truth would have catastrophic consequences is an appeal to adverse consequences."
+      },
+      {
+        passage: "We must believe that the defendant is innocent, because convicting him would ruin his family's reputation.",
+        explanation: "Whether someone is guilty or innocent is independent of the unwelcome social consequences of a conviction."
+      },
+      {
+        passage: "Global sea levels cannot possibly be rising that fast; coastal cities would lose billions in property value.",
+        explanation: "Rejecting a factual scientific finding because the outcome is undesirable commits the appeal to adverse consequences."
+      },
+      {
+        passage: "Our star striker can't have torn his ACL—if he has, we'll definitely miss the finals.",
+        explanation: "The severity of the consequence does not alter whether the medical injury occurred."
+      },
+      {
+        passage: "There must be a life after death, because otherwise life would feel utterly meaningless.",
+        explanation: "Inferring the truth of a metaphysical claim from how unpleasant its falsity would feel is an appeal to adverse consequences."
+      },
+      {
+        passage: "The company's audit report can't be accurate; admitting those losses would crash our share price.",
+        explanation: "An undesirable financial consequence does not make an accounting report false."
+      },
+      {
+        passage: "Evolution by natural selection must be false, because if humans evolved from earlier apes, people might behave less morally.",
+        explanation: "Pointing to feared moral consequences does not refute a biological theory."
+      }
+    ]
+  },
+  {
+    name: "False dichotomy",
+    topic: "Artificial Either/Or",
+    distractors: ["Slippery slope", "Straw man", "Hasty generalisation"],
+    examples: [
+      {
+        passage: "Either we ban all private cars immediately, or our cities will choke to death on smog.",
+        explanation: "Presenting only two extreme options while ignoring middle grounds (like electric vehicles, congestion pricing, or transit) is a false dichotomy."
+      },
+      {
+        passage: "You're either with our committee's proposal 100%, or you want the whole school to fail.",
+        explanation: "This unfairly excludes constructive alternatives or partial agreement (false dichotomy)."
+      },
+      {
+        passage: "We can either cut the defense budget in half or abandon public healthcare altogether.",
+        explanation: "Ignoring other budget options, tax revenues, or modest adjustments creates a false either/or choice."
+      },
+      {
+        passage: "If you don't buy a university degree, you'll spend your entire life flipping burgers.",
+        explanation: "Overlooking trades, apprenticeships, entrepreneurship, and other career paths is a false dichotomy."
+      },
+      {
+        passage: "Either we give the police unlimited surveillance powers, or crime will spiral completely out of control.",
+        explanation: "This ignores balanced oversight, targeted warrants, and community policing (false dichotomy)."
+      },
+      {
+        passage: "Either you love every minute of remote work, or you hate modern technology.",
+        explanation: "Ignoring hybrid preferences or nuanced views forces an artificial binary choice."
+      },
+      {
+        passage: "Either we shut down all factories tomorrow, or we accept irreversible ecological collapse.",
+        explanation: "Ignoring clean-energy transitions, efficiency standards, and gradual regulation is a false dichotomy."
+      }
+    ]
+  },
+  {
+    name: "Begging the question",
+    topic: "Circular Reasoning",
+    distractors: ["Equivocation", "Non sequitur", "The definist fallacy"],
+    examples: [
+      {
+        passage: "The mayor is an honest politician because she always tells the truth.",
+        explanation: "'Always tells the truth' merely restates 'is an honest politician' without offering independent evidence (begging the question)."
+      },
+      {
+        passage: "Free will must exist because people have the capacity to make unconstrained choices.",
+        explanation: "The premise presupposes the very thing being proved (circular reasoning / begging the question)."
+      },
+      {
+        passage: "This book is completely reliable because it states on page one that every claim inside it is true.",
+        explanation: "Assuming a source's truthfulness in order to prove its truthfulness is a classic circle."
+      },
+      {
+        passage: "Unjustified censorship is wrong because it is never right to suppress speech without good reason.",
+        explanation: "The premise and conclusion say the exact same thing in slightly different words."
+      },
+      {
+        passage: "Liam is the most talented painter in the class because his artwork is better than everyone else's.",
+        explanation: "'His artwork is better than everyone else's' is just a paraphrase of being the most talented painter."
+      },
+      {
+        passage: "The law is fair and just because it was enacted by a fair and just legislature.",
+        explanation: "Using the conclusion's evaluative label ('fair and just') as the premise begs the question."
+      },
+      {
+        passage: "We know ghosts are frightening because they scare people whenever they appear.",
+        explanation: "'Scare people' restates 'frightening' without giving independent support."
+      }
+    ]
+  },
+  {
+    name: "Ad populum",
+    topic: "Appeal to Popularity",
+    distractors: ["Argument from irrelevant authority", "Hasty generalisation", "Genetic fallacy"],
+    examples: [
+      {
+        passage: "Millions of people believe that astrology accurately predicts personality, so there must be something to it.",
+        explanation: "The popularity of a belief does not establish its truth (ad populum)."
+      },
+      {
+        passage: "This smartphone must be the best on the market because it's the top-selling model worldwide.",
+        explanation: "High sales reflect marketing, price, or popularity—not necessarily superior quality."
+      },
+      {
+        passage: "Everyone in my neighborhood is renovating their kitchen this year, so it's obviously the smartest investment.",
+        explanation: "Following the crowd does not prove a financial decision is sound (ad populum)."
+      },
+      {
+        passage: "Over 80% of online voters supported the petition, which proves the policy is economically sound.",
+        explanation: "Majority opinion does not automatically guarantee economic validity."
+      },
+      {
+        passage: "You should try this fad diet—every influencer on social media is doing it right now.",
+        explanation: "Appealing to bandwagon popularity rather than nutritional evidence commits ad populum."
+      },
+      {
+        passage: "Most people in the fifteenth century thought the Sun orbited the Earth, so they must have been right.",
+        explanation: "Widespread consensus in a population does not make a false claim true."
+      },
+      {
+        passage: "This movie won the audience poll on opening night; therefore, it's objectively the greatest film of the decade.",
+        explanation: "Equating crowd enthusiasm with objective quality is an appeal to popularity (ad populum)."
+      }
+    ]
+  },
+  {
+    name: "Straw man",
+    topic: "Misrepresentation",
+    distractors: ["Ad hominem", "False dichotomy", "Equivocation"],
+    examples: [
+      {
+        passage: "Alex suggested expanding the public park by two blocks. Apparently, Alex wants to bulldoze every apartment building in town.",
+        explanation: "Exaggerating a modest proposal into an extreme position in order to knock it down easily is a straw man."
+      },
+      {
+        passage: "When Priya argued for slightly tighter gun licensing checks, her opponent replied, 'Why do you want to leave citizens completely defenseless?'",
+        explanation: "Distorting a moderate licensing proposal into leaving people 'defenseless' commits the straw man fallacy."
+      },
+      {
+        passage: "Our coach recommended reducing sugary drinks at team practice. I can't believe he expects us to starve ourselves!",
+        explanation: "Misrepresenting a drink suggestion as 'starving' the team creates a straw man."
+      },
+      {
+        passage: "Professor Hayes noted that standardised tests have some limitations. Critics promptly accused her of opposing all academic standards.",
+        explanation: "Equating criticism of one test format with rejecting all standards is a straw man."
+      },
+      {
+        passage: "Noah thinks we should delay the highway expansion for an environmental review, which just shows he wants us stuck in traffic forever.",
+        explanation: "Distorting a request for a review into wanting permanent gridlock is a straw man."
+      },
+      {
+        passage: "After Elena proposed a modest carbon tax, her rival declared, 'Elena wants to shut down the entire economy tomorrow!'",
+        explanation: "Attacking an absurdly exaggerated caricature of the opponent's policy is a straw man."
+      },
+      {
+        passage: "Sam said he prefers dogs over cats, so clearly he hates all animals that aren't dogs.",
+        explanation: "Misrepresenting a mild preference as hatred of all other animals commits the straw man fallacy."
+      }
+    ]
+  },
+  {
+    name: "The definist fallacy",
+    topic: "Loaded / Persuasive Definitions",
+    distractors: ["Equivocation", "Begging the question", "Straw man"],
+    examples: [
+      {
+        passage: "By definition, 'true freedom' means obeying every law of the state, so citizens are freest when the government regulates everything.",
+        explanation: "Redefining a value-laden term ('freedom') to force a controversial conclusion wins the debate by stipulation rather than argument (the definist fallacy)."
+      },
+      {
+        passage: "Anyone who disagrees with our curriculum is an 'anti-education extremist,' so we shouldn't allow debate on the proposal.",
+        explanation: "Defining opponents out of reasonable discourse using a loaded, question-begging label is the definist fallacy."
+      },
+      {
+        passage: "A 'real scientist' never questions the consensus; therefore, every researcher who publishes an anomalous result isn't a real scientist.",
+        explanation: "Artificially narrowing the definition of 'scientist' to exclude inconvenient cases commits the definist fallacy."
+      },
+      {
+        passage: "Taxes are simply 'legalised theft,' and theft is always immoral, so all taxation is immoral.",
+        explanation: "Smuggling a moral condemnation directly into a persuasive redefinition of 'taxation' is the definist fallacy."
+      },
+      {
+        passage: "Since 'progress' simply means adopting newer technology, any town that keeps its historic buildings is against progress.",
+        explanation: "Restricting the meaning of 'progress' to one favored dimension unfairly loads the conclusion."
+      },
+      {
+        passage: "A 'genuine artwork' must be painted with oil on canvas; hence digital illustrations aren't art at all.",
+        explanation: "Stipulating a narrow, self-serving definition to dismiss an entire medium is the definist fallacy."
+      },
+      {
+        passage: "We define 'healthy food' as anything grown without synthetic sprays, which proves organic cookies are healthier than conventional broccoli.",
+        explanation: "An overly narrow stipulative definition forces an absurd comparative conclusion (the definist fallacy)."
+      }
+    ]
+  },
+  {
+    name: "Post hoc ergo propter hoc",
+    topic: "Sequence ≠ Cause",
+    distractors: ["Confusion of correlation and causation", "Hasty generalisation", "Slippery slope"],
+    examples: [
+      {
+        passage: "I wore my lucky blue socks today and our team won the championship, so the socks caused the victory.",
+        explanation: "Because event B followed event A in time does not mean A caused B (post hoc ergo propter hoc)."
+      },
+      {
+        passage: "A black cat crossed the street right before my tire punctured; clearly, the cat ruined my car.",
+        explanation: "Inferring causation purely from chronological order is the post hoc fallacy."
+      },
+      {
+        passage: "The mayor took office in January and by February a freak blizzard shut down the city. Her policies caused the storm.",
+        explanation: "Temporal sequence alone cannot establish a causal link between a political term and weather."
+      },
+      {
+        passage: "Two minutes after I sneezed, the power went out in our entire building. My sneeze must have tripped the grid.",
+        explanation: "Event A preceding event B does not prove A caused B (post hoc ergo propter hoc)."
+      },
+      {
+        passage: "Ever since the new library opened last autumn, local bird populations declined. Therefore, building the library drove the birds away.",
+        explanation: "Assuming the earlier event caused the later one without ruling out other factors is a post hoc error."
+      },
+      {
+        passage: "I drank chamomile tea right before my fever broke naturally, which proves chamomile tea cured my flu.",
+        explanation: "Recovery happening after taking a remedy does not by itself prove the remedy caused recovery."
+      },
+      {
+        passage: "The rooster crowed and then the sun rose; obviously, the rooster's crow pulls the sun into the sky.",
+        explanation: "The classic textbook example of post hoc ergo propter hoc: sequence mistaken for causation."
+      }
+    ]
+  },
+  {
+    name: "Non sequitur",
+    topic: "Disconnected Conclusion",
+    distractors: ["Equivocation", "Begging the question", "Ad hominem"],
+    examples: [
+      {
+        passage: "My neighbor loves classical piano music. Therefore, she will make an excellent city treasurer.",
+        explanation: "The conclusion simply does not follow from the premise—musical taste has no logical link to financial governance (non sequitur)."
+      },
+      {
+        passage: "Today is Thursday, so the stock market is guaranteed to climb by 5%.",
+        explanation: "The day of the week provides no logical support for a specific market surge (non sequitur)."
+      },
+      {
+        passage: "The café painted its front door bright yellow last week; clearly, their espresso beans are ethically sourced.",
+        explanation: "Paint color has zero logical connection to coffee supply-chain ethics (non sequitur)."
+      },
+      {
+        passage: "Sarah owns three dogs, which proves she passed her chemistry exam with top marks.",
+        explanation: "Dog ownership does not logically entail exam performance."
+      },
+      {
+        passage: "Mount Kilimanjaro is in Tanzania, so we should order pizza for dinner tonight.",
+        explanation: "A classic non sequitur: the premise is completely irrelevant to the conclusion."
+      },
+      {
+        passage: "This laptop has a sleek silver casing; therefore, its battery lasts 24 hours.",
+        explanation: "External casing color does not logically imply battery life."
+      },
+      {
+        passage: "Over a million people visit Paris each year. Consequently, I need to buy new running shoes.",
+        explanation: "The premise about tourism bears no logical relation to buying shoes (non sequitur)."
+      }
+    ]
+  },
+  {
+    name: "Slippery slope",
+    topic: "Unwarranted Chain Reaction",
+    distractors: ["False dichotomy", "Appeal to adverse consequences", "Post hoc ergo propter hoc"],
+    examples: [
+      {
+        passage: "If we allow students to retake one quiz, soon they'll demand to retake every exam, grades will become meaningless, and the entire education system will collapse.",
+        explanation: "Predicting a dramatic chain reaction of escalating disasters from one small step without showing each step is likely is a slippery slope fallacy."
+      },
+      {
+        passage: "If the city bans plastic straws, next they'll ban coffee cups, then plates, and eventually we won't be allowed to eat in restaurants at all.",
+        explanation: "Assuming one minor policy inevitably cascades into extreme bans without justification commits the slippery slope fallacy."
+      },
+      {
+        passage: "If you let your puppy sleep on the sofa tonight, tomorrow he'll take over your bed, and by next month he'll be running the whole house.",
+        explanation: "Jumping from a single minor concession to an extreme final outcome without evidence of inevitability is a slippery slope."
+      },
+      {
+        passage: "If we permit a single new coffee shop in this historic district, towering skyscrapers will soon replace every park.",
+        explanation: "Failing to justify why one small change would inevitably trigger massive overdevelopment is a slippery slope fallacy."
+      },
+      {
+        passage: "If I skip my morning jog today, I'll stop exercising completely, lose all my fitness, and end up in hospital.",
+        explanation: "Catastrophising one skipped workout into an inevitable medical collapse commits the slippery slope fallacy."
+      },
+      {
+        passage: "If Congress raises the minimum wage by $1, businesses will automate overnight, unemployment will hit 50%, and society will crumble.",
+        explanation: "Asserting an extreme domino effect without supporting evidence for each link is a slippery slope."
+      },
+      {
+        passage: "If we let librarians remove one outdated pamphlet, soon every classic novel will be banned and free thought will vanish.",
+        explanation: "Equating routine curation with the total collapse of free expression is a slippery slope."
+      }
+    ]
+  },
+  {
+    name: "Confusion of correlation and causation",
+    topic: "Confounding Variables",
+    distractors: ["Post hoc ergo propter hoc", "Hasty generalisation", "Non sequitur"],
+    examples: [
+      {
+        passage: "Cities with more ice cream sales also have higher rates of drowning; therefore, eating ice cream causes drowning.",
+        explanation: "Both ice cream sales and drowning rise in summer heat—a third confounding variable (hot weather) drives both."
+      },
+      {
+        passage: "Students who own expensive laptops tend to earn higher grades, so buying a pricier laptop directly boosts intelligence.",
+        explanation: "Household income and educational resources correlate with both laptop cost and grades, confounding simple causation."
+      },
+      {
+        passage: "Towns with more firefighters stationed downtown suffer greater fire damage; clearly, firefighters cause fire damage.",
+        explanation: "Reverse causation / confounding: larger fires attract more firefighters, not the other way around."
+      },
+      {
+        passage: "People who carry umbrellas are statistically more likely to slip on the pavement, so umbrellas must make shoes slippery.",
+        explanation: "Rainy weather is the common cause behind both carrying umbrellas and slippery pavements."
+      },
+      {
+        passage: "Regions with more storks nesting on chimneys record higher birth rates, proving storks deliver babies.",
+        explanation: "Larger rural areas and populations correlate with both nesting storks and total births—correlation does not imply causation."
+      },
+      {
+        passage: "Patients who visit the hospital frequently have higher mortality rates than people who rarely go, so hospitals must cause illness.",
+        explanation: "People who are already seriously ill visit hospitals more often (reverse causation / confounding)."
+      },
+      {
+        passage: "As shoe size increases in elementary school children, reading comprehension improves; therefore, bigger feet cause better reading.",
+        explanation: "Age is the lurking third variable driving both physical growth and reading ability."
+      }
+    ]
+  }
+];
+
+function buildFallaciesQuestions(count) {
+  const results = [];
+  const difficulties = ["Easy", "Medium", "Hard", "Expert"];
+  let qIndex = 0;
+
+  for (let pass = 0; pass < 8; pass++) {
+    for (const f of FALLACY_TEMPLATES) {
+      if (qIndex >= count) break;
+      const ex = f.examples[pass % f.examples.length];
+      const diff = difficulties[Math.floor((qIndex / count) * difficulties.length)];
+      results.push({
+        id: `FL-${String(qIndex + 1).padStart(3, "0")}`,
+        topic: `${f.topic} • Informal Fallacies`,
+        difficulty: diff,
+        passage: ex.passage,
+        question: "Which informal fallacy is most clearly illustrated in the passage above?",
+        options: [f.name, ...f.distractors],
+        correctIndex: 0,
+        explanation: ex.explanation
+      });
+      qIndex++;
+    }
+    if (qIndex >= count) break;
+  }
+  return results;
+}
+
+const FALLACIES_QUESTIONS = buildFallaciesQuestions(120);
+
 const QUESTION_BANKS = {
   "identifying-conclusions": {
     id: "identifying-conclusions",
@@ -4411,12 +5032,22 @@ const QUESTION_BANKS = {
     promptInstruction: "Which statement is logically equivalent to the statement above?",
     questions: COND_CONJ_QUESTIONS
   },
+  "identifying-fallacies": {
+    id: "identifying-fallacies",
+    badge: "Bank 8 • Informal Fallacies",
+    title: "Identifying Informal Fallacies",
+    shortTitle: "Informal Fallacies",
+    rulePreview: "16 Classic Fallacies • Ad Hominem, Straw Man, Slippery Slope & More",
+    description: "Identify all 16 core informal fallacies in everyday arguments, including genetic fallacy, equivocation, definist fallacy, post hoc, and correlation vs. causation.",
+    promptInstruction: "Which informal fallacy is most clearly illustrated in the passage above?",
+    questions: FALLACIES_QUESTIONS
+  },
   "grand-mixed-mastery": {
     id: "grand-mixed-mastery",
-    badge: "Bank 8 • 300 Fresh Mixed Questions",
+    badge: "Bank 9 • 300 Fresh Mixed Questions",
     title: "Grand Master Mode",
     shortTitle: "Grand Mixed Challenge",
-    rulePreview: "All 7 Question Types • 100% Fresh Stimuli",
+    rulePreview: "All Question Types • 100% Fresh Stimuli",
     description: "Are you a true Critical Reasoning Grand Master?",
     promptInstruction: "Select the single best answer based on the logical rule or question asked.",
     questions: GRAND_MIXED_QUESTIONS
@@ -4431,6 +5062,7 @@ const BANK_ORDER = [
   "conjunction-disjunction",
   "disjunction-conditional",
   "conditional-conjunction",
+  "identifying-fallacies",
   "grand-mixed-mastery"
 ];
 
