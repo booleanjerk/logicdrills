@@ -614,6 +614,45 @@
         }
         bankCardsGrid.appendChild(card);
       });
+
+      // Argument Mapping external link card
+      const mappingCard = document.createElement("a");
+      mappingCard.href = "mapping.html";
+      mappingCard.className = "group text-left bg-white rounded-2xl border border-stone-200/90 hover:border-blue-600 p-5 sm:p-6 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between";
+      mappingCard.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200/80">
+              Interactive Tool
+            </span>
+            <span class="text-xs font-mono text-stone-400">
+              Practice
+            </span>
+          </div>
+
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-stone-900 group-hover:text-blue-900 transition-colors mb-1.5">
+            Argument Mapping
+          </h3>
+
+          <div class="text-xs font-mono px-2.5 py-1.5 rounded-lg mb-3 bg-stone-50 text-stone-700 border border-stone-200/80">
+            Premises → Inferences → Conclusion
+          </div>
+
+          <p class="text-xs sm:text-sm leading-relaxed text-stone-600 mb-4">
+            Visually diagram arguments, separate co-premises from independent reasons, and map out complex reasoning structures.
+          </p>
+        </div>
+
+        <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
+          <span class="text-stone-500">
+            Standalone workspace
+          </span>
+          <span class="font-semibold text-blue-700 group-hover:translate-x-0.5 transition-transform">
+            Open Tool →
+          </span>
+        </div>
+      `;
+      bankCardsGrid.appendChild(mappingCard);
     }
 
     function selectQuestionBank(bankId) {
